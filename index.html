@@ -2887,7 +2887,7 @@ class Component extends DCLogic {
         // Riders are recognised by membership number and date of birth — never
         // by how the name is typed, which is the part people get wrong.
         const id = String(st.login.memberId || "").trim();
-        const dob = st.login.dob;
+        let dob = st.login.dob;
         const rname = String(st.login.rname || "").trim();
         // Name and number first. If the name does not match closely enough,
         // the date of birth is asked instead, so a spelling never locks anyone out.
@@ -2901,7 +2901,7 @@ class Component extends DCLogic {
           if (!k) return S({ loginErr:"We cannot find that membership number. Check it, or create an account." });
           const a = nameKey(rname).split(" ")[0], b = nameKey(k.name).split(" ")[0];
           if (a !== b && nameKey(rname) !== nameKey(k.name)) return S({ askDob:true, loginErr: noName });
-          return this.setState(s2 => ({ login: Object.assign({}, s2.login, { dob: k.dob }) }), () => this.renderVals().doLogin());
+          dob = k.dob;
         }
         if (LIVE) return this.liveDo(async db => {
           const res = st.askDob
