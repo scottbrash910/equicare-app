@@ -643,7 +643,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
                 <span style="font-size:13px;color:#14372B;line-height:1.45">{{ l.shareLabel }}</span>
               </div>
             </sc-if>
-            <sc-if value="{{ l.editableSchedule }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ l.showWideHours }}" hint-placeholder-val="{{ true }}">
             <div style="display:flex;gap:9px">
               <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">
                 <label style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#5E6B63;font-weight:600">Starts</label>
@@ -665,18 +665,24 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
             </sc-if>
             <sc-if value="{{ l.hasDayRows }}" hint-placeholder-val="{{ false }}">
               <div style="display:flex;flex-direction:column;gap:7px;background:rgba(20,55,43,.04);border-radius:14px;padding:12px 14px">
-                <span style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#5E6B63;font-weight:600">Start time by day</span>
+                <span style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#5E6B63;font-weight:600">Hours by day</span>
                 <sc-for list="{{ l.dayRows }}" as="dr" hint-placeholder-count="3">
-                  <div style="display:flex;align-items:center;gap:10px">
-                    <span style="width:44px;flex:none;font-size:13px;color:#14372B;font-weight:600">{{ dr.label }}</span>
-                    <select value="{{ dr.v }}" onChange="{{ dr.onChange }}" style="flex:1;min-width:0;border:1px solid rgba(20,55,43,.18);background:#FFFFFF;border-radius:12px;padding:9px 11px;font-size:13px;color:#14372B">
+                  <div style="display:flex;align-items:center;gap:7px">
+                    <span style="width:36px;flex:none;font-size:13px;color:#14372B;font-weight:600">{{ dr.label }}</span>
+                    <select value="{{ dr.v }}" onChange="{{ dr.onChange }}" style="flex:1;min-width:0;border:1px solid rgba(20,55,43,.18);background:#FFFFFF;border-radius:12px;padding:9px 6px;font-size:13px;color:#14372B">
+                      <sc-for list="{{ l.hours }}" as="h" hint-placeholder-count="8">
+                        <option value="{{ h.v }}">{{ h.t }}</option>
+                      </sc-for>
+                    </select>
+                    <span style="flex:none;font-size:12px;color:#8C998F">to</span>
+                    <select value="{{ dr.ev }}" onChange="{{ dr.onEnd }}" style="flex:1;min-width:0;border:1px solid rgba(20,55,43,.18);background:#FFFFFF;border-radius:12px;padding:9px 6px;font-size:13px;color:#14372B">
                       <sc-for list="{{ l.hours }}" as="h" hint-placeholder-count="8">
                         <option value="{{ h.v }}">{{ h.t }}</option>
                       </sc-for>
                     </select>
                   </div>
                 </sc-for>
-                <span style="font-size:11px;color:#8C998F;line-height:1.45">Each day can start at its own time. Booked sessions are never removed.</span>
+                <span style="font-size:11px;color:#8C998F;line-height:1.45">Each day can start and finish at its own time. Booked sessions are never removed.</span>
               </div>
             </sc-if>
             <sc-if value="{{ l.mirroredSchedule }}" hint-placeholder-val="{{ false }}">
@@ -685,8 +691,8 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
                 <span style="font-size:13px;color:#14372B;font-weight:500">{{ l.mirrorLine }}</span>
               </div>
             </sc-if>
-            <div style="display:flex;gap:9px">
-              <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px">
+              <div style="min-width:0;display:flex;flex-direction:column;gap:5px">
                 <label style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#5E6B63;font-weight:600">Sessions</label>
                 <input value="{{ l.card }}" onChange="{{ l.onCard }}" sc-camel-input-mode="numeric" style="width:100%;min-width:0;border:1px solid rgba(20,55,43,.18);background:#FAF7F0;border-radius:12px;padding:11px;font-size:13px;color:#14372B">
               </div>
@@ -898,6 +904,13 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
             <input value="{{ ruleValidity }}" onChange="{{ onRuleValidity }}" sc-camel-input-mode="numeric" style="width:100%;min-width:0;border:1px solid rgba(20,55,43,.18);background:#FAF7F0;border-radius:12px;padding:11px;font-size:13px;color:#14372B">
           </div>
         </div>
+        <div style="display:flex;gap:9px">
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px">
+            <label style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#5E6B63;font-weight:600">Group times open per day (0 = off)</label>
+            <input value="{{ ruleGroupTimes }}" onChange="{{ onRuleGroupTimes }}" sc-camel-input-mode="numeric" style="width:100%;min-width:0;border:1px solid rgba(20,55,43,.18);background:#FAF7F0;border-radius:12px;padding:11px;font-size:13px;color:#14372B">
+          </div>
+        </div>
+        <span style="font-size:12px;color:#5E6B63;line-height:1.5">Level 2 and 3 riders can join a time that already has riders. An empty time opens only while fewer than this many times are in use that day, earliest first. Staff can still book any time from here.</span>
         <span style="font-size:12px;color:#5E6B63;line-height:1.5">These are the same numbers the rider app uses — changing them here changes what riders can do. Same-day bookings are taken until 10 AM with a warning, then the day closes.</span>
       </div>
       </sc-if>
@@ -1741,13 +1754,13 @@ let NOW = LIVE ? new Date() : new Date(2026, 8, 12, 21, 30);
 const RIDER_URL = /\.dc\.html/i.test(location.pathname) ? "Equicare Rider App.dc.html" : "index.html";
 const dbReady = () => new Promise(res => { const t = () => window.EQDB ? res(window.EQDB) : setTimeout(t, 30); t(); });
 const PAY_LABEL = { cash:"Cash at the desk — asked in the app", instapay:"InstaPay receipt sent on WhatsApp", paymob:"Paid online", other:"Other" };
-const SETTING_KEYS = { horizon:"booking_horizon_days", cancel:"cancel_window_hours", minAge:"min_age_years", validity:"card_validity_days" };
+const SETTING_KEYS = { horizon:"booking_horizon_days", cancel:"cancel_window_hours", minAge:"min_age_years", validity:"card_validity_days", groupTimes:"group_max_times" };
 function day10(v) { return v ? String(v).slice(0, 10) : null; }
 // The database's rows, turned into the shapes this app already draws.
 function fromLive(d) {
   const lv = {};
   Object.keys(d.levels || {}).forEach(k => { const L = d.levels[k];
-    lv[k] = { days: (L.days || []).slice().sort(), start: Number(L.start), end: Number(L.end), perBlock: L.perBlock, card: L.card, price: Number(L.price), dayStarts: {} }; });
+    lv[k] = { days: (L.days || []).slice().sort(), start: Number(L.start), end: Number(L.end), perBlock: L.perBlock, card: L.card, price: Number(L.price), dayStarts: {}, dayEnds: {} }; });
   const lt = Object.assign({}, d.level_trainers || {});
   const all = (d.riders || []).map(x => {
     const c = x.card, base = lv[x.level] || { card: 12 }, missing = [];
@@ -1792,7 +1805,7 @@ function fromLive(d) {
     feedback: (d.feedback || []).map(f => ({ id:f.id, rider:f.rider, member:f.member, text:f.text, at:f.at })),
     dayReqs: (d.day_requests || []).map(q => ({ id:q.id, member:q.member, name:q.name, reason:q.reason, note:q.note || "", expires: day10(q.expires), at:q.at })),
     cashReqs: [], importRows: [],
-    rules: { horizon: Number(se.booking_horizon_days) || 14, cancel: Number(se.cancel_window_hours) || 24, minAge: Number(se.min_age_years) || 7, validity: Number(se.card_validity_days) || 30 },
+    rules: { horizon: Number(se.booking_horizon_days) || 14, cancel: Number(se.cancel_window_hours) || 24, minAge: Number(se.min_age_years) || 7, validity: Number(se.card_validity_days) || 30, groupTimes: se.group_max_times == null ? 2 : (Number(se.group_max_times) || 0) },
     instapay: String(se.instapay_address || ""), waCc: wa.indexOf("20") === 0 ? "EG" : "EG", waNumber: wa.indexOf("20") === 0 ? wa.slice(2) : wa,
     testTimes: Array.isArray(se.test_times) && se.test_times.length ? se.test_times : TEST_TIMES,
     adminPin: d.pin || "7979", horses: Number(d.horses) || 4, calLast: String(se.calendar_last_sync || ""),
@@ -2015,7 +2028,7 @@ class Component extends DCLogic {
       query: "", filter: "all",
       openRider: null, showImport: false, showDayOff: false, dayOffReason: "Weather", dayOffOther: "",
       horses: 4,
-      rules: { horizon:14, cancel:24, minAge:7, validity:30 },
+      rules: { horizon:14, cancel:24, minAge:7, validity:30, groupTimes:2 },
       instapay: "", waCc: "EG", waNumber: "1066407979",
       removeTrainer: null, reassignTo: "", ask: null, lastAdd: null, blockOpen: {},
       // Accounts made in the rider app by people who said "I already ride at
@@ -2157,7 +2170,7 @@ class Component extends DCLogic {
     const atOf = k => { const [d, hm] = k.split("|"), p = d.split("-").map(Number), t = hm.split(":").map(Number); return new Date(p[0], p[1], p[2], t[0], t[1]).toISOString(); };
     Object.keys(b.blocked).forEach(k => { if (!a.blocked[k]) ops.push({ t:"block", at: atOf(k), on:true }); });
     Object.keys(a.blocked).forEach(k => { if (!b.blocked[k]) ops.push({ t:"block", at: atOf(k), on:false }); });
-    Object.keys(SETTING_KEYS).forEach(k => { if (a.rules[k] !== b.rules[k] && b.rules[k] > 0) ops.push({ t:"setting", key: SETTING_KEYS[k], value: b.rules[k] }); });
+    Object.keys(SETTING_KEYS).forEach(k => { if (a.rules[k] !== b.rules[k] && (b.rules[k] > 0 || (k === "groupTimes" && b.rules[k] === 0))) ops.push({ t:"setting", key: SETTING_KEYS[k], value: b.rules[k] }); });
     if (a.adminPin !== b.adminPin && /^\d{4}$/.test(b.adminPin)) ops.push({ t:"setting", key:"admin_pin", value: b.adminPin });
     if (a.instapay !== b.instapay) ops.push({ t:"setting", key:"instapay_address", value: b.instapay.trim() });
     if (a.testTimes !== b.testTimes) ops.push({ t:"setting", key:"test_times", value: JSON.parse(b.testTimes) });
@@ -2173,12 +2186,14 @@ class Component extends DCLogic {
       const shareCh = n === 3 && a.shareL23 !== b.shareL23;
       if (JSON.stringify(x) === JSON.stringify(y) && !shareCh) return;
       const reslot = JSON.stringify([x.days, x.start, x.end]) !== JSON.stringify([y.days, y.start, y.end]);
-      const xs = Object.assign({}, x, { dayStarts: null }), ys = Object.assign({}, y, { dayStarts: null });
+      const xs = Object.assign({}, x, { dayStarts: null, dayEnds: null }), ys = Object.assign({}, y, { dayStarts: null, dayEnds: null });
       if (JSON.stringify(xs) !== JSON.stringify(ys) || shareCh)
         ops.push({ t:"level", n, days:y.days, start:y.start, end:y.end, card:y.card, price:y.price, shares: n === 3 ? b.shareL23 : undefined, reslot });
       const dsOf = v => { const m = v.dayStarts || {}, o = {}; (v.days || []).forEach(i => { if (m[i] != null) o[i] = m[i]; }); return o; };
-      if (!(n === 3 && b.shareL23) && (JSON.stringify(dsOf(x)) !== JSON.stringify(dsOf(y)) || (reslot && Object.keys(dsOf(y)).length)))
-        ops.push({ t:"day_starts", n, map: dsOf(y) });
+      const deOf = v => { const m = v.dayEnds || {}, o = {}; (v.days || []).forEach(i => { if (m[i] != null) o[i] = m[i]; }); return o; };
+      if (!(n === 3 && b.shareL23) && (JSON.stringify(dsOf(x)) !== JSON.stringify(dsOf(y)) || JSON.stringify(deOf(x)) !== JSON.stringify(deOf(y))
+          || (reslot && (Object.keys(dsOf(y)).length || Object.keys(deOf(y)).length))))
+        ops.push({ t:"day_starts", n, map: dsOf(y), endMap: deOf(y) });
     });
     if (a.feedbackN > 0 && b.feedbackN === 0) ops.push({ t:"feedback_clear" });
     return ops;
@@ -2199,9 +2214,11 @@ class Component extends DCLogic {
       const dayOps = ops.filter(o => o.t === "day_starts"), rest = ops.filter(o => o.t !== "day_starts");
       if (rest.length) await db.rpc("admin_apply", { p_ops: rest });
       for (const o of dayOps) {
-        const res = await db.rpc("admin_day_starts", { p_level: o.n, p_map: o.map });
+        const params = { p_level: o.n, p_map: o.map };
+        if (Object.keys(o.endMap || {}).length) params.p_end_map = o.endMap;
+        const res = await db.rpc("admin_day_starts", params);
         const late = (res && res.booked_before_start) || [];
-        this.flash(late.length ? "Start times saved · move these bookings: " + late.join("; ") : "Start times saved");
+        this.flash(late.length ? "Hours saved · move these bookings: " + late.join("; ") : "Hours saved");
       }
       this._snap = next;
       this._promoApplied = {};
@@ -2229,6 +2246,14 @@ class Component extends DCLogic {
         const m = (ds && ds[k]) || {}, out = {};
         Object.keys(m).forEach(dow => { out[dow] = Math.round(Number(m[dow]) * 2) / 2; });
         part.levels[k].dayStarts = out;
+      });
+    } catch (e) {}
+    try {
+      const de = await db.rpc("level_day_ends");
+      Object.keys(part.levels || {}).forEach(k => {
+        const m = (de && de[k]) || {}, out = {};
+        Object.keys(m).forEach(dow => { out[dow] = Math.round(Number(m[dow]) * 2) / 2; });
+        part.levels[k].dayEnds = out;
       });
     } catch (e) {}
     if (!part.levels) delete part.levels;
@@ -3890,25 +3915,34 @@ class Component extends DCLogic {
           editableSchedule: !mirrored,
           mirroredSchedule: mirrored,
           hasDayRows: !mirrored && sched.days.length > 1,
+          showWideHours: !mirrored && sched.days.length <= 1,
           dayRows: sched.days.map(i => {
-            const ds = sched.dayStarts || {};
-            return { label: DAYS[i], v: ds[i] != null ? ds[i] : sched.start,
+            const ds = sched.dayStarts || {}, de = sched.dayEnds || {};
+            const curS = ds[i] != null ? ds[i] : sched.start, curE = de[i] != null ? de[i] : sched.end;
+            const write = (key, base, v) => this.setState(s => {
+              const lv = Object.assign({}, s.levels);
+              const next = Object.assign({}, lv[schedFrom][key] || {});
+              if (v === lv[schedFrom][base]) delete next[i]; else next[i] = v;
+              lv[schedFrom] = Object.assign({}, lv[schedFrom], { [key]: next });
+              if (share && schedFrom === 2) lv[3] = Object.assign({}, lv[3], { [key]: next });
+              return { levels: lv };
+            });
+            return { label: DAYS[i], v: curS, ev: curE,
               onChange: e => {
                 const v = Number(e.target.value);
-                this.setState(s => {
-                  const lv = Object.assign({}, s.levels);
-                  const next = Object.assign({}, lv[schedFrom].dayStarts || {});
-                  if (v === lv[schedFrom].start) delete next[i]; else next[i] = v;
-                  lv[schedFrom] = Object.assign({}, lv[schedFrom], { dayStarts: next });
-                  if (share && schedFrom === 2) lv[3] = Object.assign({}, lv[3], { dayStarts: next });
-                  return { levels: lv };
-                });
+                if (v >= curE) { this.flash("The start must be before the end"); this.setState({ _redraw: Date.now() }); return; }
+                write("dayStarts", "start", v);
+              },
+              onEnd: e => {
+                const v = Number(e.target.value);
+                if (v <= curS) { this.flash("The end must be after the start"); this.setState({ _redraw: Date.now() }); return; }
+                write("dayEnds", "end", v);
               } };
           }),
           mirrorLine: (() => {
-            const ds = sched.dayStarts || {}, groups = {};
-            sched.days.forEach(i => { const h = ds[i] != null ? ds[i] : sched.start; (groups[h] = groups[h] || []).push(DAYS[i]); });
-            return Object.keys(groups).map(h => groups[h].join(", ") + " from " + tHalf(Number(h))).join(" · ") + " · until " + tHalf(sched.end);
+            const ds = sched.dayStarts || {}, de = sched.dayEnds || {}, groups = {};
+            sched.days.forEach(i => { const a = ds[i] != null ? ds[i] : sched.start, z = de[i] != null ? de[i] : sched.end; const k = a + "|" + z; (groups[k] = groups[k] || []).push(DAYS[i]); });
+            return Object.keys(groups).map(k => { const q = k.split("|"); return groups[k].join(", ") + " " + tHalf(Number(q[0])) + " – " + tHalf(Number(q[1])); }).join(" · ");
           })(),
           weeklyNote: "Repeats every week",
           start: sched.start, end: sched.end, card: String(cfg.card), price: String(cfg.price),
@@ -4065,9 +4099,11 @@ class Component extends DCLogic {
       ruleCancel: String(st.rules.cancel),
       ruleMinAge: String(st.rules.minAge),
       ruleValidity: String(st.rules.validity),
+      ruleGroupTimes: String(st.rules.groupTimes),
       onRuleHorizon: e => { const v = Number(String(e.target.value).replace(/\D/g, "")) || 0; this.setState(s => ({ rules: Object.assign({}, s.rules, { horizon:v }) })); },
       onRuleCancel: e => { const v = Number(String(e.target.value).replace(/\D/g, "")) || 0; this.setState(s => ({ rules: Object.assign({}, s.rules, { cancel:v }) })); },
       onRuleMinAge: e => { const v = Number(String(e.target.value).replace(/\D/g, "")) || 0; this.setState(s => ({ rules: Object.assign({}, s.rules, { minAge:v }) })); },
+      onRuleGroupTimes: e => { const v = Number(String(e.target.value).replace(/\D/g, "")) || 0; this.setState(s => ({ rules: Object.assign({}, s.rules, { groupTimes:v }) })); },
       onRuleValidity: e => { const v = Number(String(e.target.value).replace(/\D/g, "")) || 0; this.setState(s => ({ rules: Object.assign({}, s.rules, { validity:v }) })); },
       instapayAddr: st.instapay,
       onInstapayAddr: e => { const v = e.target.value; this.setState({ instapay: v }); },

@@ -25,6 +25,18 @@ input,button,select,textarea{font-family:Figtree,system-ui,sans-serif;}
 input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #C9A24A;outline-offset:2px;}
 .eqscroll::-webkit-scrollbar{width:0;height:0;}
 .eqscroll{scrollbar-width:none;}
+@keyframes eqsheet{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}
+@keyframes eqpulse{0%{box-shadow:0 0 0 0 rgba(155,58,34,.45)}70%{box-shadow:0 0 0 13px rgba(155,58,34,0)}100%{box-shadow:0 0 0 0 rgba(155,58,34,0)}}
+@keyframes eqspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.eqnote,.eqnote *{animation-duration:.01s!important}}
+.eqslide{position:relative;flex:1;min-width:0;height:44px;border-radius:999px;background:rgba(155,58,34,.07);border:1px solid rgba(155,58,34,.3);overflow:hidden}
+.eqslide .eqfill{position:absolute;left:0;top:0;bottom:0;background:rgba(155,58,34,.16);pointer-events:none}
+.eqslide .eqtxt{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#9B3A22;pointer-events:none;padding-left:36px}
+.eqslide input[type=range]{-webkit-appearance:none;appearance:none;position:absolute;left:0;top:0;width:100%;height:100%;margin:0;background:transparent;cursor:grab;touch-action:pan-y}
+.eqslide input[type=range]::-webkit-slider-runnable-track{height:42px;background:transparent;border:none}
+.eqslide input[type=range]::-moz-range-track{height:42px;background:transparent;border:none}
+.eqslide input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:40px;height:40px;margin-top:1px;border-radius:50%;border:2px solid #FAF7F0;box-shadow:0 1px 4px rgba(0,0,0,.25);background:#9B3A22 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M9 6l6 6-6 6'/></svg>") center no-repeat}
+.eqslide input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;border:2px solid #FAF7F0;background:#9B3A22 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M9 6l6 6-6 6'/></svg>") center no-repeat}
 @keyframes eqburst{0%{transform:translate3d(0,0,0) scale(.4) rotate(0deg);opacity:0}10%{opacity:1}45%{transform:translate3d(calc(var(--dx) * .58),var(--apex),0) scale(1) rotate(calc(var(--rot) * .45));opacity:1}100%{transform:translate3d(var(--dx),var(--dy),0) scale(.9) rotate(var(--rot));opacity:0}}
 @keyframes eqglow{0%{box-shadow:0 0 0 0 rgba(201,162,74,.85);transform:scale(1)}16%{transform:scale(1.14)}60%{box-shadow:0 0 0 18px rgba(201,162,74,0)}100%{box-shadow:0 0 0 0 rgba(201,162,74,0);transform:scale(1)}}
 </style>
@@ -642,6 +654,12 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
             <sc-if value="{{ oneADay }}" hint-placeholder-val="{{ false }}">
               <div style="background:rgba(20,55,43,.05);border-radius:16px;padding:13px 16px;font-size:12px;color:#5E6B63;line-height:1.55">{{ oneADayNote }}</div>
             </sc-if>
+            <sc-if value="{{ fillNoteOn }}" hint-placeholder-val="{{ false }}">
+              <div style="background:rgba(201,162,74,.14);border-radius:16px;padding:13px 16px;font-size:12px;color:#14372B;line-height:1.55;display:flex;flex-direction:column;gap:8px">
+                <span>{{ fillNote }}</span>
+                <a href="{{ fillAskHref }}" target="_blank" rel="noopener" style="align-self:flex-start;font-size:12px;font-weight:600;color:#14372B;text-decoration:underline">Ask Equicare for another time</a>
+              </div>
+            </sc-if>
             <div style="display:flex;flex-direction:column;gap:8px">
               <sc-for list="{{ slots }}" as="s" hint-placeholder-count="6">
                 <sc-if value="{{ s.chosen }}" hint-placeholder-val="{{ false }}">
@@ -653,7 +671,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
                 <sc-if value="{{ s.free }}" hint-placeholder-val="{{ true }}">
                   <div onClick="{{ s.pick }}" style="display:flex;justify-content:space-between;align-items:center;background:#FFFFFF;border:1px solid rgba(20,55,43,.1);border-radius:18px;padding:15px 18px;cursor:pointer" style-hover="border-color:#C9A24A">
                     <span style="font-family:Marcellus,serif;font-size:17px;color:#14372B">{{ s.time }}</span>
-                    <span style="font-size:12px;color:#5E6B63">{{ s.label }}</span>
+                    <span style="font-size:12px;color:{{ s.labelColor }};font-weight:{{ s.labelWeight }}">{{ s.label }}</span>
                   </div>
                 </sc-if>
                 <sc-if value="{{ s.taken }}" hint-placeholder-val="{{ false }}">
@@ -742,11 +760,17 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
                   </sc-if>
                 </div>
               </sc-if>
-              <sc-if value="{{ b.movable }}" hint-placeholder-val="{{ false }}">
-                <button onClick="{{ b.move }}" style="background:#14372B;border:none;color:#FAF7F0;font-size:13px;font-weight:600;padding:11px;border-radius:999px;cursor:pointer" style-hover="background:#0F2A20">Move to another time · nothing used</button>
-              </sc-if>
               <sc-if value="{{ b.cancellable }}" hint-placeholder-val="{{ false }}">
-                <button onClick="{{ b.cancel }}" style="background:transparent;border:1px solid rgba(155,58,34,.3);color:#9B3A22;font-size:13px;font-weight:500;padding:11px;border-radius:999px;cursor:pointer" style-hover="background:rgba(155,58,34,.06)">Cancel · session returned</button>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <sc-if value="{{ b.movable }}" hint-placeholder-val="{{ false }}">
+                    <button onClick="{{ b.move }}" style="flex:none;height:44px;background:#14372B;border:none;color:#FAF7F0;font-size:13px;font-weight:600;padding:0 18px;border-radius:999px;cursor:pointer" style-hover="background:#0F2A20">Move</button>
+                  </sc-if>
+                  <div class="eqslide">
+                    <div class="eqfill" style="width:{{ b.slideW }}"></div>
+                    <div class="eqtxt">{{ b.slideText }}</div>
+                    <input type="range" min="0" max="100" step="1" value="{{ b.slideVal }}" onChange="{{ b.onSlide }}">
+                  </div>
+                </div>
               </sc-if>
               <sc-if value="{{ b.locked }}" hint-placeholder-val="{{ false }}">
                 <div style="font-size:12px;color:#5E6B63;text-align:center;padding:6px">Cancel or move closed — less than {{ cancelWindow }} hours away. Message Equicare if you need a change.</div>
@@ -823,6 +847,27 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
               </div>
             </div>
           </div>
+
+          <sc-if value="{{ journalShow }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5E6B63">Riding journal</span>
+              <sc-if value="{{ journalHas }}" hint-placeholder-val="{{ true }}">
+                <div onClick="{{ openJournal }}" role="button" style="background:#FFFFFF;border:1px solid rgba(20,55,43,.1);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px;cursor:pointer" style-hover="border-color:#C9A24A">
+                  <div style="display:flex;flex-direction:column;gap:6px">
+                    <span dir="auto" style="font-family:Marcellus,Figtree,serif;font-size:18px;line-height:1.45;color:#14372B;overflow-wrap:anywhere">{{ journalLast }}</span>
+                    <span style="font-size:12px;color:#5E6B63">{{ journalLastWhen }}</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;padding-top:13px;border-top:1px solid rgba(20,55,43,.07)">
+                    <span style="font-size:13px;color:#14372B;font-weight:500">{{ journalAll }}</span>
+                    <span style="font-size:14px;color:#5E6B63">›</span>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ journalEmpty }}" hint-placeholder-val="{{ false }}">
+                <div style="background:#FFFFFF;border:1px solid rgba(20,55,43,.1);border-radius:20px;padding:18px;font-size:13px;color:#5E6B63;line-height:1.55">What you learn in each lesson, in your own words, is kept here.</div>
+              </sc-if>
+            </div>
+          </sc-if>
 
           <sc-if value="{{ hasAttendance }}" hint-placeholder-val="{{ true }}">
             <div style="display:flex;flex-direction:column;gap:10px">
@@ -1340,6 +1385,88 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
   </div>
 </sc-if>
 
+<sc-if value="{{ noteOpen }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0;background:rgba(20,55,43,.55);display:flex;flex-direction:column;justify-content:flex-end;z-index:25">
+    <div class="eqnote eqscroll" role="dialog" aria-modal="true" aria-label="What did you learn" style="max-height:92%;overflow-y:auto;background:#FAF7F0;border-radius:30px 30px 0 0;padding:26px 22px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px;animation:eqsheet .34s ease-out both">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12px;color:#8A6A22;font-weight:600">{{ noteWhen }}</span>
+        <span style="font-family:Marcellus,serif;font-size:27px;line-height:1.15;color:#14372B">{{ noteTitle }}</span>
+        <span style="font-size:14px;color:#5E6B63;line-height:1.5">Recalling a lesson in your own words is what makes it stick. It is called active recall.</span>
+      </div>
+      <div style="background:#FFFFFF;border:1px solid {{ noteBorder }};border-radius:22px;padding:16px 16px 12px;display:flex;flex-direction:column;gap:8px">
+        <textarea dir="auto" aria-label="What you learned" value="{{ noteText }}" onChange="{{ onNoteText }}" rows="3" placeholder="{{ notePlaceholder }}" style="border:none;outline:none;resize:none;background:transparent;padding:0;font-size:17px;line-height:1.5;color:#14372B;width:100%"></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px">
+          <span style="font-size:12px;line-height:1.4;color:{{ noteHintColor }}">{{ noteHint }}</span>
+          <sc-if value="{{ micIdle }}" hint-placeholder-val="{{ true }}">
+            <button onClick="{{ micStart }}" aria-label="Say it instead" style="flex:none;width:46px;height:46px;border-radius:999px;border:none;background:#14372B;color:#FAF7F0;display:flex;align-items:center;justify-content:center;cursor:pointer" style-hover="background:#0F2A20"><svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" sc-camel-stroke-width="1.7" sc-camel-stroke-linecap="round" sc-camel-stroke-linejoin="round"><rect x="9" y="3.2" width="6" height="11.2" rx="3"/><path d="M5.6 11.6a6.4 6.4 0 0 0 12.8 0M12 18v2.8"/></svg></button>
+          </sc-if>
+          <sc-if value="{{ micOn }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ micStop }}" aria-label="Stop and write it down" style="flex:none;width:46px;height:46px;border-radius:999px;border:none;background:#9B3A22;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:eqpulse 1.4s ease-out infinite"><span style="width:15px;height:15px;border-radius:4px;background:#FAF7F0"></span></button>
+          </sc-if>
+          <sc-if value="{{ micBusy }}" hint-placeholder-val="{{ false }}">
+            <div style="flex:none;width:46px;height:46px;border-radius:999px;background:rgba(20,55,43,.07);display:flex;align-items:center;justify-content:center"><span style="width:18px;height:18px;border-radius:999px;border:2px solid rgba(20,55,43,.2);border-top-color:#14372B;animation:eqspin .8s linear infinite"></span></div>
+          </sc-if>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div onClick="{{ noteToggleGuide }}" role="button" style="display:flex;align-items:center;gap:7px;cursor:pointer;align-self:flex-start;padding:4px 0">
+          <span style="font-size:13px;color:#8A6A22;font-weight:600;text-decoration:underline;text-underline-offset:3px">{{ noteGuideLabel }}</span>
+        </div>
+        <sc-if value="{{ noteGuideOpen }}" hint-placeholder-val="{{ false }}">
+          <div class="eqscroll" style="max-height:190px;overflow-y:auto;background:#EFE6D2;border-radius:18px;padding:15px 17px;display:flex;flex-direction:column;gap:9px">
+            <sc-for list="{{ noteGuide }}" as="g" hint-placeholder-count="5">
+              <span style="font-size:13px;line-height:1.45;color:#14372B">{{ g }}</span>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <sc-if value="{{ noteReady }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ noteSave }}" style="border:none;background:#14372B;color:#FAF7F0;font-size:15px;font-weight:600;padding:16px;border-radius:999px;cursor:pointer" style-hover="background:#0F2A20">Save to my journal</button>
+        </sc-if>
+        <sc-if value="{{ noteNotReady }}" hint-placeholder-val="{{ true }}">
+          <div style="background:rgba(20,55,43,.07);color:#5E6B63;font-size:15px;font-weight:600;padding:16px;border-radius:999px;text-align:center">Save to my journal</div>
+        </sc-if>
+        <div style="display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 0 4px;color:#5E6B63">
+          <svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" sc-camel-stroke-width="1.7" sc-camel-stroke-linecap="round" sc-camel-stroke-linejoin="round"><circle cx="12" cy="8.4" r="3.7"/><path d="M4.8 19.6a7.3 7.3 0 0 1 14.4 0"/></svg>
+          <span style="font-size:12px">Kept in your Profile, under Riding journal</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ journalOpen }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0;background:#FAF7F0;display:flex;flex-direction:column;z-index:20">
+    <div style="background:#14372B;padding:calc(20px + env(safe-area-inset-top)) 22px 24px;display:flex;flex-direction:column;gap:16px">
+      <button onClick="{{ closeJournal }}" aria-label="Back" style="align-self:flex-start;background:transparent;border:none;color:#C9A24A;font-size:24px;cursor:pointer;padding:4px 12px 4px 0;line-height:1">‹</button>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <span style="font-family:Marcellus,serif;font-size:27px;line-height:1.15;color:#FAF7F0">{{ firstName }}'s riding journal</span>
+        <span style="font-size:13px;color:rgba(250,247,240,.7)">{{ journalSub }}</span>
+      </div>
+    </div>
+    <div class="eqscroll" style="flex:1;overflow-y:auto;padding:26px 22px calc(30px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:30px">
+      <sc-for list="{{ journalMonths }}" as="m" hint-placeholder-count="2">
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <span style="font-family:Marcellus,serif;font-size:19px;color:#14372B">{{ m.name }}</span>
+          <sc-for list="{{ m.items }}" as="n" hint-placeholder-count="3">
+            <div style="display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start">
+              <div style="display:flex;flex-direction:column;align-items:center;padding-top:1px">
+                <span style="font-family:Marcellus,serif;font-size:23px;line-height:1;color:#8A6A22">{{ n.day }}</span>
+                <span style="font-size:11px;color:#5E6B63;margin-top:5px">{{ n.dow }}</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:6px;padding-bottom:20px;border-bottom:1px solid rgba(20,55,43,.1)">
+                <span dir="auto" style="font-size:16px;line-height:1.55;color:#14372B;overflow-wrap:anywhere">{{ n.body }}</span>
+                <span style="font-size:12px;color:#5E6B63">Level {{ n.level }}</span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</sc-if>
+
 <sc-if value="{{ addOpen }}" hint-placeholder-val="{{ false }}">
   <div style="position:absolute;inset:0;background:rgba(20,55,43,.5);display:flex;flex-direction:column;justify-content:flex-end;z-index:29">
     <div onClick="{{ closeAddRider }}" style="flex:1;cursor:pointer"></div>
@@ -1548,6 +1675,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:430,&quot;height&quot;:900},&quot;showSpotCounts&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Privacy&quot;},&quot;horsesTotal&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:4,&quot;min&quot;:1,&quot;max&quot;:8,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Capacity&quot;},&quot;cancelWindowHours&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:24,&quot;min&quot;:0,&quot;max&quot;:72,&quot;unit&quot;:&quot;h&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Rules&quot;},&quot;horizonDays&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:14,&quot;min&quot;:7,&quot;max&quot;:30,&quot;unit&quot;:&quot;d&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Rules&quot;}}">
 const DAY_NAMES = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const MON_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const MON_FULL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const LEVELS = {
   1: { days:[2,3,5,6], start:17, end:21, perBlock:1, card:5, price:1750, label:"5-lesson card" },
   2: { days:[0,2,5],   start:18, end:21, perBlock:4, card:12, price:4620, label:"12-lesson card" },
@@ -1681,7 +1809,8 @@ const HELP = [
   { q:"How do I sign in?", a:"• Type the rider's name\n• Type the membership number, like 26604/1\n\nSmall spelling differences are fine. If the name still is not recognised, the app asks for the date of birth instead." },
   { q:"I already ride at Equicare. Do I need the free test?", a:"No. When you create your account, pick I already ride at Equicare and choose your level. Equicare links your record and adds the sessions you have left, usually the same day." },
   { q:"How do I book a session?", a:"• Open Book and pick a day\n• Pick a free time\n• Check the details and confirm\n• One session comes off your card\n\nOnly the days your level rides are shown.",  img:"assets/help/book.jpg", ratio:"0.8519", imgH:"100.00%", top:"0.00%", shot:"The Book tab with a time selected" },
-  { q:"How do I cancel and get my session back?", a:"• Open Sessions and find the booking\n• Tap Cancel\n\nMore than 24 hours ahead: the session goes straight back on your card.\n\nInside 24 hours: the button is gone and the session is counted — the horses are already assigned.",  img:"assets/help/sessions.jpg", ratio:"2.1395", imgH:"490.91%", top:"-51.16%", shot:"A session card with the cancel button" },
+  { q:"Why does the app ask what I learned?", a:"Recalling a lesson in your own words, from memory, helps you keep it. It is called active recall. After each lesson, write one sentence, in Arabic or English.\n\n• Type it, or tap the microphone and say it\n• Save it, and the app opens again\n\nAll your notes are in Profile, under Riding journal." },
+  { q:"How do I cancel and get my session back?", a:"• Open Sessions and find the booking\n• Slide the “Slide to cancel” bar all the way to the right\n\nMore than 24 hours ahead: the session goes straight back on your card.\n\nInside 24 hours: the button is gone and the session is counted — the horses are already assigned.",  img:"assets/help/sessions.jpg", ratio:"2.1395", imgH:"490.91%", top:"-51.16%", shot:"A session card with the slide-to-cancel bar" },
   { q:"How do I renew my card?", a:"• Tap Renew on your card\n• Copy the account number and pay on InstaPay (Send money → Bank account → Crédit Agricole) or from your bank app\n• Send the receipt on WhatsApp\n\nSessions appear once Equicare confirms it. Paying cash at the desk is at the bottom of the same screen.",  img:"assets/help/renew.jpg", ratio:"0.9829", imgH:"115.38%", top:"-15.38%", shot:"The renew screen with the IBAN" },
   { q:"How does the card expiry work?", a:"• A card runs 30 days from its first session\n• The home screen counts the days left\n• Unused sessions stop at the end\n\nTravelling or unwell? Tell Equicare — they can add days to your card.",  img:"assets/help/card.jpg", ratio:"2.5556", imgH:"300.00%", top:"-113.89%", shot:"" },
   { q:"How do I add a second child?", a:"• Open Profile, tap Add another rider\n• Enter their name, membership number and date of birth\n\nSwitch between riders at the top of Profile. They can book as soon as they have a card.",  img:"assets/help/profile.jpg", ratio:"1.9574", imgH:"229.79%", top:"-61.70%", shot:"The profile with Add another rider" },
@@ -1960,6 +2089,14 @@ class Component extends DCLogic {
       help: false, helpOpenId: null, docsOpen: false, detailsOpen: false, historyOpen: false, confetti: false,
       addRider: false, addName: "", addMember: "", addDob: "", addErr: "", addRidden: "",
       avail: {}, availFor: null, busy: false,
+      notesOn: !LIVE, noteVoice: !LIVE, noteText: "", noteFor: "", noteVia: "typed", noteGuide: false, mic: "", micSec: 0, journal: false,
+      notesDue: LIVE ? [] : [{ booking:"b3", rider:"r1", at:new Date(2026,8,4,18,30), level:2 }],
+      notes: LIVE ? [] : [
+        { id:"n1", rider:"r1", at:new Date(2026,7,28,19,0), level:2, body:"I learned to look where I want to go and the horse follows." },
+        { id:"n2", rider:"r1", at:new Date(2026,7,25,18,30), level:2, body:"اتعلمت أغير الاتجاه برجلي الأول وبعدين أساعد باللجام" },
+        { id:"n3", rider:"r1", at:new Date(2026,7,21,18,0), level:2, body:"My rising trot is easier when I count with the steps." },
+        { id:"n4", rider:"r1", at:new Date(2026,6,31,18,0), level:2, body:"Light seat needs my heels down, not my hands." }
+      ],
       pushMode: "none", pushBusy: false, pushSnooze: (() => { try { return Date.now() - Number(window.localStorage.getItem("equicare.pushLater") || 0) < 5 * 86400000; } catch (e) { return false; } })(),
       moveReq: LIVE ? null : { id:"m1", booking:"b1", to:new Date(2026,8,15,19,0), asked:new Date(2026,8,12,13,10), hours:6, state:"open" }
     };
@@ -2023,6 +2160,23 @@ class Component extends DCLogic {
     window.addEventListener("focus", this._onWake);
     window.addEventListener("storage", this._onWake);
     document.addEventListener("visibilitychange", this._onWake);
+    // Slide-to-cancel: follow the thumb while dragging, spring back if released early.
+    const slideEls = () => Array.from(document.querySelectorAll(".eqslide input[type=range]"));
+    const paint = el => {
+      const v = Number(el.value) || 0, p = el.parentNode;
+      const f = p && p.querySelector(".eqfill"), t = p && p.querySelector(".eqtxt");
+      if (f) f.style.width = "calc(20px + (100% - 40px) * " + (v / 100) + ")";
+      if (t) t.style.opacity = v > 8 ? "0" : "1";
+    };
+    this._onSlideInput = e => { if (e.target && e.target.matches && e.target.matches(".eqslide input[type=range]")) paint(e.target); };
+    this._onSlideEnd = () => setTimeout(() => {
+      slideEls().forEach(el => { el.value = 0; paint(el); });
+      if (Object.keys(this.state.slide || {}).length) this.setState({ slide: {} });
+      clearTimeout(this._slideT);
+      this._slideT = setTimeout(() => { this._slideLock = false; }, 700);
+    }, 60);
+    document.addEventListener("input", this._onSlideInput, true);
+    ["pointerup", "pointercancel", "touchend", "touchcancel", "mouseup", "change"].forEach(n => document.addEventListener(n, this._onSlideEnd, true));
   }
 
   componentDidUpdate() {
@@ -2030,7 +2184,7 @@ class Component extends DCLogic {
       const r = this.rider();
       const hasCard = !!r.expiresOn || r.credits > 0 || (r.lifetime || 0) > 0;
       const lv = (!r.testDone && !hasCard) ? [1, 2] : [r.level];
-      const key = r.id + ":" + lv.join(",");
+      const key = r.id + ":" + lv.join(",") + ":" + (this.state.moving || "");
       if (this.state.availFor !== key && this._slotReq !== key) {
         this._slotReq = key;
         this.loadSlots(lv, key).catch(e => this.flash(e.message)).then(() => { this._slotReq = null; });
@@ -2073,6 +2227,11 @@ class Component extends DCLogic {
   componentWillUnmount() {
     clearTimeout(this._cf);
     clearTimeout(this._tm);
+    this.micStop(false);
+    if (this._onSlideInput) {
+      document.removeEventListener("input", this._onSlideInput, true);
+      ["pointerup", "pointercancel", "touchend", "touchcancel", "mouseup", "change"].forEach(n => document.removeEventListener(n, this._onSlideEnd, true));
+    }
     if (this._onSize) {
       window.removeEventListener("resize", this._onSize);
       window.removeEventListener("orientationchange", this._onSize);
@@ -2100,6 +2259,10 @@ class Component extends DCLogic {
       const ds = await db.rpc("level_day_starts");
       Object.keys(ds || {}).forEach(k => { if (LEVELS[k]) LEVELS[k].dayStarts = ds[k] || {}; });
     } catch (e) {}
+    try {
+      const de = await db.rpc("level_day_ends");
+      Object.keys(LEVELS).forEach(k => { if (LEVELS[k] && typeof LEVELS[k] === "object") LEVELS[k].dayEnds = (de && de[k]) || {}; });
+    } catch (e) {}
     const riders = (d.riders || []).map(mapRider);
     const bookings = (d.bookings || []).map(mapBooking);
     const uses = riders.filter(r => r.promo).map(r => ({ id:r.promo.id, code:r.promo.code, member:r.member, name:r.name,
@@ -2113,6 +2276,7 @@ class Component extends DCLogic {
       part.activeRider = riders.some(r => r.id === want) ? want : (riders[0] ? riders[0].id : "none");
       return part;
     });
+    this.loadNotes();
     const up = riders.find(r => r.celebrate);
     if (up && this._celebrated !== up.id + up.celebrate) {
       this._celebrated = up.id + up.celebrate;
@@ -2125,13 +2289,100 @@ class Component extends DCLogic {
     return riders;
   }
 
+  // "What did you learn": what is waiting, and the journal. An older database
+  // without this step simply shows nothing.
+  async loadNotes() {
+    try {
+      const db = await dbReady(), d = await db.rpc("my_lesson_notes");
+      const m = x => Object.assign({}, x, { at: new Date(x.at) });
+      this.setState({ notesOn: true, noteVoice: !!d.voice, notesDue: (d.due || []).map(m), notes: (d.notes || []).map(m) });
+    } catch (e) {}
+  }
+
+  // The lesson the rider still has to write about. Never over the tour, the
+  // profile questions or a move: those come first.
+  noteDue() {
+    const st = this.state;
+    if (st.screen !== "app" || st.tour !== null || st.pf || st.confetti || st.doc || st.moving || st.pay || st.addRider) return null;
+    const d = (st.notesDue || []).find(x => x.rider === this.rider().id);
+    return d || null;
+  }
+
+  async micStart(booking) {
+    if (!LIVE) return this.flash("The microphone works in the live app.");
+    if (this._rec || this.state.mic) return;
+    this.setState({ mic: "wait" });
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { this.setState({ mic: "" }); return this.flash("The microphone is blocked. Allow it for this app in the phone settings, or type your note."); }
+    const due = this.noteDue();
+    if (!due || due.booking !== booking) { stream.getTracks().forEach(t => t.stop()); this.setState({ mic: "" }); return; }
+    try {
+      const kind = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg"].find(t => MediaRecorder.isTypeSupported(t));
+      const rec = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 48000 }, kind ? { mimeType: kind } : {})), parts = [];
+      this._rec = rec; rec._keep = true;
+      rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+      rec.onstop = () => {
+        clearInterval(this._micT);
+        stream.getTracks().forEach(t => t.stop());
+        this._rec = null;
+        if (!rec._keep) return this.setState({ mic: "" });
+        this.micSend(new Blob(parts, { type: rec.mimeType || kind || "audio/webm" }), booking);
+      };
+      rec.start();
+      this.setState({ mic: "on", micSec: 0 });
+      this._micT = setInterval(() => {
+        const n = this.state.micSec + 1;
+        this.setState({ micSec: n });
+        if (n >= 30) this.micStop(true);
+      }, 1000);
+    } catch (e) {
+      this._rec = null; stream.getTracks().forEach(t => t.stop());
+      this.setState({ mic: "" }); this.flash("The microphone does not work on this phone. Type your note.");
+    }
+  }
+  micStop(keep) { const r = this._rec; if (r && r.state !== "inactive") { r._keep = !!keep; r.stop(); } }
+
+  async micSend(blob, booking) {
+    this.setState({ mic: "busy" });
+    try {
+      if (blob.size < 1200) throw new Error("short");
+      const b64 = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(",")[1] || ""); f.onerror = no; f.readAsDataURL(blob); });
+      const db = await dbReady(), c = await db.load(), g = await c.auth.getSession();
+      const r = await fetch("api/transcribe", { method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + g.data.session.access_token },
+        body: JSON.stringify({ booking, type: blob.type, audio: b64 }) });
+      if (!r.ok) throw new Error("server");
+      const said = String((await r.json()).text || "").trim();
+      if (!said) throw new Error("short");
+      this.setState(s => {
+        if (s.noteFor && s.noteFor !== booking) return { mic: "" };
+        const had = s.noteText.trim();
+        return { mic: "", noteFor: booking, noteVia: "voice", noteText: had ? had + " " + said : said };
+      });
+    } catch (e) {
+      this.setState({ mic: "" });
+      this.flash(e.message === "short" ? "We could not hear you. Try again, closer to the phone." : "Voice is not available right now. Type it, or use the microphone on your keyboard.");
+    }
+  }
+
   async loadSlots(levels, key) {
     const db = await dbReady();
-    const rows = await db.rpc("open_slots", { p_levels: levels });
+    let rows;
+    try {
+      const rid = this.rider().id;
+      rows = await db.rpc("open_slots_smart", { p_levels: levels, p_skip: this.state.moving || null, p_rider: rid || null });
+    } catch (e) {
+      // Older database without the fill-first step yet: fall back to the plain list.
+      rows = await db.rpc("open_slots", { p_levels: levels });
+    }
     const avail = {};
     (rows || []).forEach(x => {
       const t = new Date(x.starts_at).getTime(), prev = avail[t];
-      if (!prev || x.spots_free > prev.spots) avail[t] = { id:x.slot_id, spots:x.spots_free, blocked:!!x.blocked, level:x.level };
+      const cur = { id:x.slot_id, spots:x.spots_free, blocked:!!x.blocked, level:x.level, closed:!!x.fill_closed, riders:Number(x.riders_in) || 0 };
+      if (!prev) avail[t] = cur;
+      else if (x.spots_free > prev.spots) avail[t] = Object.assign(cur, { closed: cur.closed && prev.closed });
+      else prev.closed = prev.closed && cur.closed;
     });
     this.setState({ avail, availFor: key });
   }
@@ -2218,13 +2469,19 @@ class Component extends DCLogic {
       .filter(b => b.status === "booked" && b.rider === this.state.activeRider && dateKey(b.at) === dateKey(date) && b.id !== this.state.moving)
       .map(b => b.at.getTime()).sort((a, b) => a - b);
     const HALF = 1800000;
-    for (let mins = Math.round(cfg.start * 60); mins + 30 <= Math.round(cfg.end * 60); mins += 30) {
+    // A day can start earlier or finish later than the level's usual hours.
+    const dsAll = Object.keys(cfg.dayStarts || {}).map(k => Number(cfg.dayStarts[k])), deAll = Object.keys(cfg.dayEnds || {}).map(k => Number(cfg.dayEnds[k]));
+    const loHour = LIVE ? Math.min.apply(null, [cfg.start].concat(dsAll).map(Math.floor)) : cfg.start;
+    const hiHour = LIVE ? Math.max.apply(null, [cfg.end].concat(deAll).map(Math.ceil)) : cfg.end;
+    for (let mins = Math.round(loHour * 60); mins + 30 <= Math.round(hiHour * 60); mins += 30) {
       { const h = Math.floor(mins / 60), m = mins % 60;
         const at = new Date(date.getFullYear(), date.getMonth(), date.getDate(), h, m);
         if (at.getTime() < NOW.getTime()) continue;
         const t = at.getTime();
         const live = LIVE ? (this.state.avail || {})[t] : null;
         if (LIVE && !live) continue;
+        // Fill-first: a time with nobody in it stays hidden until the earlier ones fill up.
+        if (live && live.closed && !override && !(t === movingT)) { out.hiddenFill = (out.hiddenFill || 0) + 1; continue; }
         const cap = LIVE ? (cfg.perBlock || 1) : horses;
         const raw = LIVE ? 0 : occupancy(date, h, m);
         const occ = LIVE ? Math.max(0, cap - live.spots) : (cfg.perBlock === 1 ? Math.min(raw % 2, horses) : Math.min(raw, horses));
@@ -2236,7 +2493,7 @@ class Component extends DCLogic {
         const blockedSlot = LIVE ? live.blocked : !!this.state.blocked[dateKey(date) + "|" + h + ":" + m];
         const dayFull = !mine && held.length >= 2;
         const notAdjacent = !mine && held.length === 1 && !adjacent;
-        out.push({ at, h, m, occ, horses: cap, slotId: live ? live.id : null, mine, short, closed: cutoffPassed, blockedSlot,
+        out.push({ at, h, m, occ, joinRiders: live ? (live.riders || 0) : 0, horses: cap, slotId: live ? live.id : null, mine, short, closed: cutoffPassed, blockedSlot,
           backToBack: adjacent && held.length === 1, dayFull, notAdjacent,
           full: mine || levelFull || freeHorses <= 0 || cutoffPassed || dayFull || notAdjacent || blockedSlot });
       }
@@ -2282,6 +2539,7 @@ class Component extends DCLogic {
     const dates = activeDays.length ? this.availableDates(activeDays) : [];
     const selDate = st.selDate ? new Date(st.selDate) : (dates[0] || null);
     const slots = selDate ? this.slotsFor(selDate, r.level, testMode ? testCfg : null) : [];
+    const sharedL = !testMode && (r.level === 2 || r.level === 3);
     const selTime = st.selTime;
 
     const mineAll = st.bookings.filter(b => b.rider === r.id);
@@ -2306,6 +2564,18 @@ class Component extends DCLogic {
     const list = (st.listMode === "upcoming" ? upcoming : past).map(b => {
       const hrs = (b.at.getTime() - NOW.getTime()) / 3600000;
       const c = chip[b.status] || chip.booked;
+      const doCancel = () => {
+        if (LIVE) return this.liveDo(async db => {
+          const res = await db.rpc("cancel_my_booking", { p_booking: b.id });
+          await this.loadLive({ availFor:null });
+          this.flash(res === "cancelled_refunded" ? "Session cancelled · 1 session returned" : "Cancelled · inside 24 hours, so the session is counted");
+        });
+        this.setState(s => ({
+          bookings: s.bookings.map(x => x.id === b.id ? Object.assign({}, x, { status:"cancelled" }) : x),
+          riders: s.riders.map(x => x.id === r.id ? Object.assign({}, x, { credits: Math.min(x.credits + 1, x.total) }) : x)
+        }));
+        this.flash("Session cancelled · 1 session returned");
+      };
       return {
         when: whenLabel(b.at), level: b.level,
         sub: b.test ? "Free evaluation · level to be assessed" : "Trainer " + b.trainer + " · Level " + b.level,
@@ -2320,20 +2590,25 @@ class Component extends DCLogic {
         afterExpiry: !!b.pastExpiry,
         cancellable: st.listMode === "upcoming" && hrs >= cancelWindow,
         movable: st.listMode === "upcoming" && b.status === "booked" && !b.test && hrs >= cancelWindow,
+        slideVal: String((st.slide || {})[b.id] || 0),
+        slideW: "calc(20px + (100% - 40px) * " + (((st.slide || {})[b.id] || 0) / 100) + ")",
+        slideText: ((st.slide || {})[b.id] || 0) > 8 ? "" : "Slide to cancel",
+        onSlide: e => {
+          const v = Number(e.target.value) || 0;
+          if (v >= 96) {
+            // One slide cancels one session. The list moves up under the finger, so
+            // nothing else can fire until the finger is lifted.
+            if (this._slideLock) return;
+            this._slideLock = true; clearTimeout(this._slideT);
+            this.setState({ slide: {} });
+            return doCancel();
+          }
+          if (this._slideLock) return;
+          this.setState(s2 => ({ slide: Object.assign({}, s2.slide, { [b.id]: v }) }));
+        },
         move: () => S({ moving: b.id, tab:"book", bookMode:"session", selDate:null, selTime:null, confirmSheet:false }),
         locked: st.listMode === "upcoming" && hrs < cancelWindow,
-        cancel: () => {
-          if (LIVE) return this.liveDo(async db => {
-            const res = await db.rpc("cancel_my_booking", { p_booking: b.id });
-            await this.loadLive({ availFor:null });
-            this.flash(res === "cancelled_refunded" ? "Session cancelled · 1 session returned" : "Cancelled · inside 24 hours, so the session is counted");
-          });
-          this.setState(s => ({
-            bookings: s.bookings.map(x => x.id === b.id ? Object.assign({}, x, { status:"cancelled" }) : x),
-            riders: s.riders.map(x => x.id === r.id ? Object.assign({}, x, { credits: Math.min(x.credits + 1, x.total) }) : x)
-          }));
-          this.flash("Session cancelled · 1 session returned");
-        }
+        cancel: doCancel
       };
     });
 
@@ -2667,6 +2942,68 @@ class Component extends DCLogic {
         ? [{ h: CURRICULUM[r.level].blurb, p: CURRICULUM[r.level].items.map(i => "•  " + i).join("\n") }]
         : (st.doc ? DOCS[st.doc].sections : []),
       closeDoc: () => S({ doc:null }),
+      ...(() => {
+        const due = this.noteDue();
+        const text = due && st.noteFor === due.booking ? st.noteText : "";
+        const clean = text.trim().replace(/\s+/g, " "), words = clean ? clean.split(" ").length : 0;
+        const cur = CURRICULUM[due ? due.level : r.level] || CURRICULUM[1];
+        const flat = v => v.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, " ").trim();
+        const copied = !!clean && cur.items.some(i => flat(i) === flat(clean));
+        const long = clean.length > 400;
+        const ready = words >= 3 && clean.length >= 10 && !long && !copied && !st.mic && !st.busy;
+        const canMic = st.noteVoice && (!LIVE || (typeof MediaRecorder !== "undefined" && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)));
+        const mine = (st.notes || []).filter(n => n.rider === r.id).sort((a, b) => b.at - a.at);
+        const months = [];
+        mine.forEach(n => {
+          const name = MON_FULL[n.at.getMonth()] + " " + n.at.getFullYear();
+          let g = months[months.length - 1];
+          if (!g || g.name !== name) months.push(g = { name, items: [] });
+          g.items.push({ day: String(n.at.getDate()), dow: DAY_NAMES[n.at.getDay()], body: n.body, level: n.level });
+        });
+        const done = s2 => ({ notesDue: s2.notesDue.filter(x => x.booking !== due.booking), noteText:"", noteFor:"", noteVia:"typed", noteGuide:false });
+        return {
+          noteOpen: !!due,
+          noteWhen: due ? (st.riders.length > 1 ? r.name.split(" ")[0] + " · " : "") + whenLabel(due.at) + " · Level " + due.level : "",
+          noteTitle: due && dateKey(due.at) === dateKey(NOW) ? "What did you learn today?" : "What did you learn in this lesson?",
+          noteText: text,
+          notePlaceholder: "Today I learned… / اتعلمت النهارده…",
+          onNoteText: e => { const v = e.target.value; if (due) this.setState({ noteText: v, noteFor: due.booking }); },
+          noteBorder: st.mic === "on" ? "#9B3A22" : "rgba(20,55,43,.16)",
+          noteHint: st.mic === "on" ? "Listening… 0:" + String(st.micSec).padStart(2, "0") + ". Tap to finish."
+            : st.mic === "busy" ? "Writing it down…"
+            : long ? "Keep it to one or two sentences."
+            : copied ? "That is from the list. Say it your own way."
+            : clean && !ready && !st.busy ? "A few more words."
+            : clean ? "Check it, then save."
+            : canMic ? "One sentence. Type it, or tap and say it." : "One sentence, Arabic or English.",
+          noteHintColor: long || copied || st.mic === "on" ? "#9B3A22" : "#5E6B63",
+          micIdle: canMic && !st.mic, micOn: st.mic === "on", micBusy: st.mic === "busy" || st.mic === "wait",
+          micStart: () => { if (due) this.micStart(due.booking); }, micStop: () => this.micStop(true),
+          noteGuideOpen: st.noteGuide, noteGuide: cur.items,
+          noteGuideLabel: st.noteGuide ? "Hide the list" : cur.label,
+          noteToggleGuide: () => S({ noteGuide: !st.noteGuide }),
+          noteReady: ready, noteNotReady: !ready,
+          noteSave: () => {
+            if (!due || !ready) return;
+            if (!LIVE) {
+              this.setState(s2 => Object.assign(done(s2), { notes: [{ id:"x" + due.booking, rider:r.id, at:due.at, level:due.level, body:clean }].concat(s2.notes) }));
+              return this.flash("Saved to your riding journal");
+            }
+            return this.liveDo(async db => {
+              await db.rpc("add_lesson_note", { p_booking: due.booking, p_body: clean, p_via: st.noteVia });
+              this.setState(done);
+              this.flash("Saved to your riding journal");
+              await this.loadNotes();
+            });
+          },
+          journalShow: st.notesOn && !needsTest && r.id !== "none", journalHas: mine.length > 0, journalEmpty: !mine.length,
+          journalLast: mine.length ? mine[0].body : "", journalLastWhen: mine.length ? whenLabel(mine[0].at) : "",
+          journalAll: mine.length === 1 ? "See your note" : "See all " + mine.length + " notes",
+          journalSub: mine.length + (mine.length === 1 ? " lesson" : " lessons") + ", in your own words",
+          journalOpen: st.journal && mine.length > 0, journalMonths: months,
+          openJournal: () => S({ journal:true }), closeJournal: () => S({ journal:false })
+        };
+      })(),
       openCurriculum: () => S({ doc:"curriculum" }),
       curriculumLabel: CURRICULUM[r.level].label,
 
@@ -3012,11 +3349,10 @@ class Component extends DCLogic {
       levelRule: testMode
         ? (chosenTest ? "Test days · " + chosenTest.days.map(d => DAY_NAMES[d]).join(", ") + " · " + fmtTime(17,0) + "–" + fmtTime(21,0) : "Answer the question below to see the test days.")
         : "Level " + r.level + " · " + (() => {
-            const ds = cfg.dayStarts || {}, g = {}, t = v => fmtTime(Math.floor(v), v % 1 ? 30 : 0);
-            cfg.days.forEach(d => { const h = ds[d] != null ? Number(ds[d]) : cfg.start; (g[h] = g[h] || []).push(DAY_NAMES[d]); });
+            const ds = cfg.dayStarts || {}, de = cfg.dayEnds || {}, g = {}, t = v => fmtTime(Math.floor(v), v % 1 ? 30 : 0);
+            cfg.days.forEach(d => { const a = ds[d] != null ? Number(ds[d]) : cfg.start, z = de[d] != null ? Number(de[d]) : cfg.end; const k = a + "|" + z; (g[k] = g[k] || []).push(DAY_NAMES[d]); });
             const keys = Object.keys(g);
-            return keys.length > 1 ? keys.map(h => g[h].join(", ") + " from " + t(Number(h))).join(" · ") + " · until " + t(cfg.end)
-                                   : cfg.days.map(d => DAY_NAMES[d]).join(", ") + " · " + t(Number(keys[0] || cfg.start)) + "–" + t(cfg.end);
+            return keys.map(k => { const q = k.split("|"); return (keys.length > 1 ? g[k].join(", ") + " " : cfg.days.map(d => DAY_NAMES[d]).join(", ") + " · ") + t(Number(q[0])) + "–" + t(Number(q[1])); }).join(" · ");
           })(),
       sharedGroup: !testMode && (r.level === 2 || r.level === 3),
       onSession: st.bookMode === "session", onTest: testMode,
@@ -3036,6 +3372,9 @@ class Component extends DCLogic {
           selected: !!sel, open: !sel, pick: () => S({ selDate: d.getTime(), selTime: null }) };
       }),
       selectedDateLabel: selDate ? DAY_NAMES[selDate.getDay()] + " " + selDate.getDate() + " " + MON_NAMES[selDate.getMonth()] : "",
+      fillNoteOn: LIVE && sharedL && !!selDate && (slots.hiddenFill || 0) > 0,
+      fillNote: "To keep group lessons full, a time with nobody in it opens only after the earlier times fill up. Times that already have riders show first.",
+      fillAskHref: waLink(st.waDigits, "Hello Equicare, I would like a different time on " + (selDate ? DAY_NAMES[selDate.getDay()] + " " + selDate.getDate() + " " + MON_NAMES[selDate.getMonth()] : "") + " for " + r.name + " (" + r.member + "). Is it possible?"),
       slots: slots.map(s => {
         const key = s.at.getTime();
         const chosen = selTime === key;
@@ -3048,8 +3387,12 @@ class Component extends DCLogic {
               : "Fully booked")
           : (chosen ? (counts ? "Selected · " + (s.horses - s.occ) + " of " + s.horses : "Selected")
                     : (counts ? (s.horses - s.occ) + " of " + s.horses + " spots"
-                        : (s.backToBack ? "Makes it an hour" : (s.short ? "Short notice" : "Available"))));
+                        : (s.backToBack ? "Makes it an hour"
+                          : (s.joinRiders > 0 && sharedL ? (s.joinRiders === 1 ? "1 rider in · join" : s.joinRiders + " riders in · join")
+                            : (s.short ? "Short notice" : "Available")))));
+        const joinTag = !s.full && !chosen && !counts && !s.backToBack && s.joinRiders > 0 && sharedL;
         return { time: fmtTime(s.h, s.m), label, chosen: chosen && !s.full, free: !s.full && !chosen, taken: s.full,
+          labelColor: joinTag ? "#8A6A22" : "#5E6B63", labelWeight: joinTag ? "600" : "400",
           pick: () => S({ selTime: key }) };
       }),
       oneADay: !!selDate && !!slots.length && slots.some(s => s.notAdjacent || s.dayFull),
@@ -3166,7 +3509,7 @@ class Component extends DCLogic {
               p_ability: testMode && chosenTest ? chosenTest.label : null, p_notes: testMode ? (st.testNotes || null) : null });
             await this.loadLive({ moving:null, selTime:null, tab:"sessions", listMode:"upcoming", bookMode:"session", confirmSheet:false, availFor:null });
             this.flash((moving ? "Moved to " : testMode ? "Test booked · " : "Booked · ") + whenLabel(at));
-          }, e => { this.setState({ confirmSheet:false, availFor:null }); this.flash(e.message); });
+          }, e => { this.setState({ confirmSheet:false, availFor:null }); this.flash(e.message); this.loadNotes(); });
         }
         if (st.moving) {
           const mid = st.moving;
