@@ -18,6 +18,7 @@ const SAMPLE = {
 };
 const checked = {};
 const CLIPS = require("./_clips.js");
+const HINTS = ["", "النهارده عملت light seat وبعدين rising trot.", "Today في التمرين I learned الـ light seat، وبعدين عملنا rising trot with the reins."];
 
 async function allowed(token, booking) {
   const r = await fetch(SB + "/rest/v1/rpc/lesson_voice_ok", {
@@ -56,24 +57,20 @@ module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   const ready = !!process.env.GROQ_API_KEY;
   if (req.method !== "POST") {
-    const lab = String((req.query && req.query.lab) || "");
-    if (ready && lab && !checked.lab) {
-      const out = {};
-      for (const k of Object.keys(CLIPS)) {
-        out[k] = await Promise.all(["", "ar", "en"].map(async l => {
+    const lab = String((req.query && req.query.lab) || ""), h = +((req.query && req.query.h) || 0);
+    if (ready && Object.prototype.hasOwnProperty.call(CLIPS, lab) && HINTS[h] !== undefined) {
+      const key = "lab" + lab + h;
+      if (!checked[key]) checked[key] = await Promise.all(["ar", "en"].map(async l => {
           const f = new FormData();
-          f.append("model", "whisper-large-v3"); f.append("prompt", HINT); f.append("temperature", "0"); f.append("response_format", "verbose_json");
-          if (l) f.append("language", l);
-          f.append("file", new Blob([Buffer.from(CLIPS[k], "base64")], { type: "audio/webm" }), "note.webm");
+          f.append("model", "whisper-large-v3"); if (HINTS[h]) f.append("prompt", HINTS[h]); f.append("temperature", "0"); f.append("response_format", "verbose_json");
+          f.append("language", l);
+          f.append("file", new Blob([Buffer.from(CLIPS[lab], "base64")], { type: "audio/webm" }), "note.webm");
           const r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: "Bearer " + process.env.GROQ_API_KEY }, body: f });
           const d = await r.json().catch(() => ({}));
-          return { l: l || d.language, s: r.status, seg: (d.segments || []).map(x => [x.start, x.end, x.text, +x.avg_logprob.toFixed(3), +x.no_speech_prob.toFixed(2), +x.compression_ratio.toFixed(2)]) };
-        }));
-        if (lab === "a" ? k === "mix1" : false) break;
-      }
-      checked.lab = out;
+          return [l, r.status, (d.segments || []).map(x => [+x.start.toFixed(1), +x.end.toFixed(1), x.text, +x.avg_logprob.toFixed(2), +x.no_speech_prob.toFixed(2)])];
+      }));
+      return res.status(200).json(checked[key]);
     }
-    if (lab) return res.status(200).json(checked.lab || {});
     const kind = String((req.query && req.query.check) || "");
     if (!Object.prototype.hasOwnProperty.call(SAMPLE, kind)) return res.status(200).json({ ok: true, ready });
     if (!ready) return res.status(200).json({ ok: false, ready });
