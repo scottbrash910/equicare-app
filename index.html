@@ -25,6 +25,13 @@ input,button,select,textarea{font-family:Figtree,system-ui,sans-serif;}
 input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid #C9A24A;outline-offset:2px;}
 .eqscroll::-webkit-scrollbar{width:0;height:0;}
 .eqscroll{scrollbar-width:none;}
+/* A finger needs more room than the drawing shows. */
+.hit{position:relative}
+.hit::after{content:"";position:absolute;inset:-13px -12px}
+/* iPhones zoom into any box with text smaller than 16px. */
+@media (pointer:coarse){input:not([type=range]),select,textarea{font-size:16px!important}}
+@keyframes eqbar{0%{transform:translateX(-100%)}100%{transform:translateX(320%)}}
+@keyframes eqshow{to{opacity:1}}
 @keyframes eqsheet{from{transform:translateY(28px);opacity:0}to{transform:none;opacity:1}}
 @keyframes eqpulse{0%{box-shadow:0 0 0 0 rgba(155,58,34,.45)}70%{box-shadow:0 0 0 13px rgba(155,58,34,0)}100%{box-shadow:0 0 0 0 rgba(155,58,34,0)}}
 @keyframes eqspin{to{transform:rotate(360deg)}}
@@ -96,7 +103,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
         <div style="background:rgba(160,60,40,.1);color:#9B3A22;border-radius:14px;padding:11px 15px;font-size:13px">{{ loginErrorText }}</div>
       </sc-if>
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#5E6B63">
-        <div onClick="{{ toggleRemember }}" style="display:flex;align-items:center;gap:9px;cursor:pointer">
+        <div class="hit" onClick="{{ toggleRemember }}" style="display:flex;align-items:center;gap:9px;cursor:pointer">
           <sc-if value="{{ remember }}" hint-placeholder-val="{{ true }}">
             <span style="width:20px;height:20px;border-radius:6px;background:#14372B;color:#C9A24A;display:flex;align-items:center;justify-content:center;font-size:12px">✓</span>
           </sc-if>
@@ -105,14 +112,14 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
           </sc-if>
           <span>Keep me signed in</span>
         </div>
-        <span onClick="{{ openForgot }}" style="color:#8A6A22;font-weight:600;cursor:pointer">Trouble signing in?</span>
+        <span class="hit" onClick="{{ openForgot }}" style="color:#8A6A22;font-weight:600;cursor:pointer">Trouble signing in?</span>
       </div>
       <button onClick="{{ doLogin }}" style="border:none;background:#14372B;color:#FAF7F0;font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer;margin-top:2px" style-hover="background:#0F2A20">Sign in</button>
       <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
         <sc-if value="{{ showDemo }}" hint-placeholder-val="{{ false }}">
           <button onClick="{{ useDemo }}" style="background:transparent;border:none;color:#5E6B63;font-size:13px;cursor:pointer;text-decoration:underline">Use the demo account</button>
         </sc-if>
-        <span onClick="{{ openHelp }}" style="font-size:13px;color:#8A6A22;font-weight:600;cursor:pointer">How to use the app</span>
+        <span class="hit" onClick="{{ openHelp }}" style="font-size:13px;color:#8A6A22;font-weight:600;cursor:pointer">How to use the app</span>
         <span onClick="{{ toggleStaff }}" style="font-size:12px;color:#5E6B63;cursor:pointer">{{ staffToggleLabel }}</span>
       </div>
       <div style="margin-top:8px;padding-top:16px;border-top:1px solid rgba(20,55,43,.08);display:flex;flex-direction:column;gap:10px;align-items:center">        <div style="font-size:13px;color:#5E6B63">New to Equicare?</div>
@@ -126,7 +133,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
   <div style="flex:1;display:flex;flex-direction:column;background:#FAF7F0;min-height:0">
     <div style="padding:calc(20px + env(safe-area-inset-top)) 22px 16px;display:flex;flex-direction:column;gap:16px;border-bottom:1px solid rgba(20,55,43,.08)">
       <div style="display:flex;align-items:center;gap:14px">
-        <button onClick="{{ backStep }}" style="background:transparent;border:none;font-size:22px;color:#14372B;cursor:pointer;padding:0;line-height:1">‹</button>
+        <button class="hit" onClick="{{ backStep }}" style="background:transparent;border:none;font-size:22px;color:#14372B;cursor:pointer;padding:0;line-height:1">‹</button>
         <span style="font-family:Marcellus,serif;font-size:19px;color:#14372B">{{ stepTitle }}</span>
       </div>
       <div style="display:flex;gap:6px">
@@ -142,8 +149,8 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
             <label style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#5E6B63;font-weight:600">Rider's full name</label>
             <input data-field="name" value="{{ suName }}" onChange="{{ onSuField }}" placeholder="As written on the membership" style="border:1px solid rgba(20,55,43,.18);background:#FFFFFF;border-radius:16px;padding:14px 16px;font-size:15px;color:#14372B">
           </div>
-          <div style="display:flex;gap:10px">
-            <div style="flex:1;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div style="display:flex;flex-direction:column;gap:6px">
               <label style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#5E6B63;font-weight:600">Date of birth</label>
               <div style="display:flex;gap:6px">
                 <select data-part="d" value="{{ suDobD }}" onChange="{{ onSuDob }}" style="flex:.85;min-width:0;border:1px solid rgba(20,55,43,.18);background:#FFFFFF;border-radius:14px;padding:14px 4px;font-size:14px;color:#14372B;text-align:center">
@@ -160,7 +167,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
                 </select>
               </div>
             </div>
-            <div style="width:120px;display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;flex-direction:column;gap:6px">
               <label style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#5E6B63;font-weight:600">Gender</label>
               <select data-field="gender" value="{{ suGender }}" onChange="{{ onSuField }}" style="border:1px solid rgba(20,55,43,.18);background:#FFFFFF;border-radius:16px;padding:14px 12px;font-size:15px;color:#14372B">
                 <option value="female">Female</option>
@@ -383,6 +390,13 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
             </div>
             <div onClick="{{ tabProfile }}" style="width:40px;height:40px;border-radius:999px;background:rgba(250,247,240,.1);border:1px solid rgba(201,162,74,.5);display:flex;align-items:center;justify-content:center;font-family:Marcellus,serif;font-size:15px;color:#C9A24A;cursor:pointer">{{ initials }}</div>
           </div>
+          <sc-if value="{{ family }}" hint-placeholder-val="{{ false }}">
+            <div class="eqscroll" role="group" aria-label="Choose the rider" style="flex:none;display:flex;gap:7px;overflow-x:auto;margin:0 -2px">
+              <sc-for list="{{ kids }}" as="k" hint-placeholder-count="2">
+                <button onClick="{{ k.pick }}" style="flex:none;display:flex;align-items:center;gap:7px;border:1px solid {{ k.dline }};background:{{ k.dbg }};color:{{ k.dfg }};font-size:13px;font-weight:600;padding:10px 16px;border-radius:999px;cursor:pointer">{{ k.name }}<sc-if value="{{ k.dot }}" hint-placeholder-val="{{ false }}"><span title="A lesson note is waiting" style="width:7px;height:7px;border-radius:999px;background:#C9A24A"></span></sc-if></button>
+              </sc-for>
+            </div>
+          </sc-if>
           <div style="display:flex;flex-direction:column;gap:6px">
             <div style="font-family:Marcellus,serif;font-size:30px;line-height:1.1;color:#FAF7F0">{{ greeting }},<br>{{ firstName }}</div>
             <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
@@ -433,7 +447,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
             </div>
             <div style="height:6px;border-radius:999px;background:#EDE7DA;overflow:hidden"><div style="height:100%;background:#C9A24A;border-radius:999px;width:{{ creditsPct }}"></div></div>
             <div style="display:flex;justify-content:space-between;font-size:12px;color:#5E6B63;gap:12px">
-              <span onClick="{{ openDaysAsk }}" style="cursor:pointer">{{ expiryCountdown }}</span><sc-if value="{{ renewDue }}" hint-placeholder-val="{{ false }}"><span onClick="{{ openPay }}" style="color:#8A6A22;font-weight:600;cursor:pointer;text-decoration:underline;flex:none">{{ cardNote }}</span></sc-if><sc-if value="{{ renewNotDue }}" hint-placeholder-val="{{ true }}"><span onClick="{{ openPay }}" style="color:#6F7C73;font-weight:500;cursor:pointer;flex:none">{{ cardNote }}</span></sc-if>
+              <span class="hit" onClick="{{ openDaysAsk }}" style="cursor:pointer">{{ expiryCountdown }}</span><sc-if value="{{ renewDue }}" hint-placeholder-val="{{ false }}"><span class="hit" onClick="{{ openPay }}" style="color:#8A6A22;font-weight:600;cursor:pointer;text-decoration:underline;flex:none">{{ cardNote }}</span></sc-if><sc-if value="{{ renewNotDue }}" hint-placeholder-val="{{ true }}"><span class="hit" onClick="{{ openPay }}" style="color:#6F7C73;font-weight:500;cursor:pointer;flex:none">{{ cardNote }}</span></sc-if>
             </div>
             <sc-if value="{{ hasOwed }}" hint-placeholder-val="{{ false }}">
               <div style="background:rgba(201,162,74,.16);border-radius:14px;padding:11px 13px;font-size:12px;color:#3E4C44;line-height:1.55">{{ owedLine }}</div>
@@ -579,10 +593,17 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
         </div>
         <div class="eqscroll" style="flex:1;overflow-y:auto;padding:20px 22px;display:flex;flex-direction:column;gap:20px">
 
+          <sc-if value="{{ familyBook }}" hint-placeholder-val="{{ false }}">
+            <div class="eqscroll" role="group" aria-label="Choose the rider" style="flex:none;display:flex;gap:7px;overflow-x:auto;">
+              <sc-for list="{{ kids }}" as="k" hint-placeholder-count="2">
+                <button onClick="{{ k.pick }}" style="flex:none;display:flex;align-items:center;gap:7px;border:1px solid {{ k.line }};background:{{ k.bg }};color:{{ k.fg }};font-size:13px;font-weight:600;padding:10px 16px;border-radius:999px;cursor:pointer">{{ k.name }}<sc-if value="{{ k.dot }}" hint-placeholder-val="{{ false }}"><span title="A lesson note is waiting" style="width:7px;height:7px;border-radius:999px;background:#C9A24A"></span></sc-if></button>
+              </sc-for>
+            </div>
+          </sc-if>
           <sc-if value="{{ movingOpen }}" hint-placeholder-val="{{ false }}">
             <div style="background:rgba(201,162,74,.18);border:1px solid rgba(201,162,74,.45);border-radius:18px;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px">
               <span style="font-size:13px;color:#14372B;line-height:1.5">{{ movingNote }}</span>
-              <span onClick="{{ cancelMoving }}" style="font-size:12px;color:#8A6A22;font-weight:600;cursor:pointer;flex:none">Keep it</span>
+              <span class="hit" onClick="{{ cancelMoving }}" style="font-size:12px;color:#8A6A22;font-weight:600;cursor:pointer;flex:none">Keep it</span>
             </div>
           </sc-if>
 
@@ -660,6 +681,9 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
                 <a href="{{ fillAskHref }}" target="_blank" rel="noopener" style="align-self:flex-start;font-size:12px;font-weight:600;color:#14372B;text-decoration:underline">Ask Equicare for another time</a>
               </div>
             </sc-if>
+            <sc-if value="{{ slotsMsgOn }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:26px 10px;text-align:center;font-size:13px;color:#5E6B63">{{ slotsMsg }}</div>
+            </sc-if>
             <div style="display:flex;flex-direction:column;gap:8px">
               <sc-for list="{{ slots }}" as="s" hint-placeholder-count="6">
                 <sc-if value="{{ s.chosen }}" hint-placeholder-val="{{ false }}">
@@ -708,6 +732,13 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
       <div style="flex:1;display:flex;flex-direction:column;min-height:0">
         <div style="padding:calc(20px + env(safe-area-inset-top)) 22px 16px;display:flex;flex-direction:column;gap:14px;border-bottom:1px solid rgba(20,55,43,.08)">
           <span style="font-family:Marcellus,serif;font-size:19px;color:#14372B">My sessions</span>
+          <sc-if value="{{ family }}" hint-placeholder-val="{{ false }}">
+            <div class="eqscroll" role="group" aria-label="Choose the rider" style="flex:none;display:flex;gap:7px;overflow-x:auto;">
+              <sc-for list="{{ kids }}" as="k" hint-placeholder-count="2">
+                <button onClick="{{ k.pick }}" style="flex:none;display:flex;align-items:center;gap:7px;border:1px solid {{ k.line }};background:{{ k.bg }};color:{{ k.fg }};font-size:13px;font-weight:600;padding:10px 16px;border-radius:999px;cursor:pointer">{{ k.name }}<sc-if value="{{ k.dot }}" hint-placeholder-val="{{ false }}"><span title="A lesson note is waiting" style="width:7px;height:7px;border-radius:999px;background:#C9A24A"></span></sc-if></button>
+              </sc-for>
+            </div>
+          </sc-if>
           <div style="display:flex;gap:8px">
             <sc-if value="{{ onUpcoming }}" hint-placeholder-val="{{ true }}">
               <div style="display:flex;gap:8px">
@@ -747,7 +778,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
               </sc-if>
               <sc-if value="{{ b.addable }}" hint-placeholder-val="{{ false }}">
                 <div style="display:flex;flex-direction:column;gap:9px">
-                  <span onClick="{{ b.toggleCal }}" style="font-size:12px;color:#8A6A22;font-weight:600;cursor:pointer;align-self:flex-start">{{ b.calLabel }}</span>
+                  <span class="hit" onClick="{{ b.toggleCal }}" style="font-size:12px;color:#8A6A22;font-weight:600;cursor:pointer;align-self:flex-start">{{ b.calLabel }}</span>
                   <sc-if value="{{ b.calOpen }}" hint-placeholder-val="{{ false }}">
                     <div style="display:flex;gap:8px">
                       <a href="{{ b.gcal }}" target="_blank" rel="noopener" style="flex:1;text-decoration:none">
@@ -841,7 +872,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
                 <span style="font-size:12px;color:#5E6B63">Lessons ridden in total</span>
                 <span style="font-size:12px;color:#5E6B63">{{ lifetimeLessons }}</span>
               </div>
-              <div onClick="{{ openCurriculum }}" style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;padding-top:12px;border-top:1px solid rgba(20,55,43,.07);cursor:pointer">
+              <div class="hit" onClick="{{ openCurriculum }}" style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;padding-top:12px;border-top:1px solid rgba(20,55,43,.07);cursor:pointer">
                 <span style="font-size:13px;color:#14372B;font-weight:500">{{ curriculumLabel }}</span>
                 <span style="font-size:14px;color:#5E6B63">›</span>
               </div>
@@ -885,7 +916,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
           </sc-if>
 
           <div style="display:flex;flex-direction:column;gap:10px">
-            <div onClick="{{ toggleDetails }}" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer">
+            <div class="hit" onClick="{{ toggleDetails }}" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer">
               <span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5E6B63">Rider details</span>
               <span style="font-size:12px;color:#8A6A22;font-weight:600">{{ detailsToggleLabel }}</span>
             </div>
@@ -897,7 +928,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
                 <span style="font-size:13px;color:#5E6B63">Mobile</span>
                 <div style="display:flex;align-items:center;gap:10px;min-width:0">
                   <span style="font-size:13px;color:#14372B;font-weight:500">{{ phoneLabel }}</span>
-                  <span onClick="{{ openPhoneEdit }}" style="flex:none;font-size:12px;color:#8A6A22;font-weight:600;cursor:pointer;padding:2px 0">Edit</span>
+                  <span class="hit" onClick="{{ openPhoneEdit }}" style="flex:none;font-size:12px;color:#8A6A22;font-weight:600;cursor:pointer;padding:2px 0">Edit</span>
                 </div>
               </div>
               <div style="display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid rgba(20,55,43,.07)"><span style="font-size:13px;color:#5E6B63">Waiver</span><span style="font-size:13px;color:#2E7D5B;font-weight:600">Signed {{ waiverDate }}</span></div>
@@ -907,7 +938,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
           </div>
 
           <div style="display:flex;flex-direction:column;gap:10px">
-            <div onClick="{{ toggleHistory }}" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer">
+            <div class="hit" onClick="{{ toggleHistory }}" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer">
               <span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5E6B63">Card history</span>
               <span style="font-size:12px;color:#8A6A22;font-weight:600">{{ historyToggleLabel }}</span>
             </div>
@@ -986,7 +1017,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
                 </div>
                 <span style="font-size:14px;color:#5E6B63">↗</span>
               </a>
-              <div onClick="{{ toggleDocs }}" style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid rgba(20,55,43,.07);cursor:pointer">
+              <div class="hit" onClick="{{ toggleDocs }}" style="display:flex;justify-content:space-between;align-items:center;padding-top:12px;border-top:1px solid rgba(20,55,43,.07);cursor:pointer">
                 <span style="font-size:13px;color:#14372B;font-weight:500">Equicare documents</span>
                 <span style="font-size:12px;color:#5E6B63">{{ docsToggleLabel }}</span>
               </div>
@@ -1042,9 +1073,9 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
     <div style="background:#FAF7F0;border-radius:30px 30px 0 0;padding:24px 22px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
         <span style="font-family:Marcellus,serif;font-size:22px;color:#14372B">Trouble signing in?</span>
-        <button onClick="{{ closeForgot }}" style="background:transparent;border:none;font-size:20px;color:#5E6B63;cursor:pointer;padding:0;line-height:1">✕</button>
+        <button class="hit" onClick="{{ closeForgot }}" style="background:transparent;border:none;font-size:20px;color:#5E6B63;cursor:pointer;padding:0;line-height:1">✕</button>
       </div>
-      <span style="font-size:14px;color:#3E4C44;line-height:1.6">The name has to be written exactly as it is on your application. Give us the membership number and the rider's date of birth and the app will show you the name we have on file.</span>
+      <span style="font-size:14px;color:#3E4C44;line-height:1.6">Write the membership number and the rider's date of birth, and the app shows you the name we have on file.</span>
       <div style="background:#FFFFFF;border:1px solid rgba(20,55,43,.12);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px">
         <div style="display:flex;flex-direction:column;gap:6px">
           <label style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#5E6B63;font-weight:600">Membership number</label>
@@ -1098,7 +1129,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
           <span style="font-family:Marcellus,serif;font-size:22px;color:#14372B">More days on your card</span>
           <span style="font-size:13px;color:#5E6B63;line-height:1.55">{{ daysAskLine }}</span>
         </div>
-        <button onClick="{{ closeDaysAsk }}" style="background:transparent;border:none;font-size:20px;color:#5E6B63;cursor:pointer;padding:0;line-height:1">✕</button>
+        <button class="hit" onClick="{{ closeDaysAsk }}" style="background:transparent;border:none;font-size:20px;color:#5E6B63;cursor:pointer;padding:0;line-height:1">✕</button>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px">
         <span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#5E6B63;font-weight:600">Reason</span>
@@ -1267,7 +1298,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
       </sc-if>
       <button onClick="{{ pfSave }}" style="border:none;background:#14372B;color:#FAF7F0;font-size:16px;font-weight:600;padding:17px;border-radius:999px;cursor:pointer" style-hover="background:#0F2A20">Save</button>
       <sc-if value="{{ pfCanLater }}" hint-placeholder-val="{{ true }}">
-        <span onClick="{{ pfLater }}" style="font-size:13px;color:#5E6B63;text-align:center;cursor:pointer;text-decoration:underline">Later</span>
+        <span class="hit" onClick="{{ pfLater }}" style="font-size:13px;color:#5E6B63;text-align:center;cursor:pointer;text-decoration:underline">Later</span>
       </sc-if>
     </div>
   </div>
@@ -1298,7 +1329,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
           <span style="font-family:Marcellus,serif;font-size:22px;color:#14372B">{{ payTitle }}</span>
           <span style="font-size:13px;color:#5E6B63">{{ payCardLabel }} · {{ payAmount }}</span>
         </div>
-        <button onClick="{{ closePay }}" style="background:transparent;border:none;font-size:20px;color:#5E6B63;cursor:pointer;padding:0;line-height:1">✕</button>
+        <button class="hit" onClick="{{ closePay }}" style="background:transparent;border:none;font-size:20px;color:#5E6B63;cursor:pointer;padding:0;line-height:1">✕</button>
       </div>
 
       <sc-if value="{{ payPromoLink }}" hint-placeholder-val="{{ true }}">
@@ -1354,10 +1385,10 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
         <a href="{{ waReceipt }}" onClick="{{ sentReceipt }}" target="_blank" rel="noopener" style="text-decoration:none">
           <div style="border:1px solid rgba(20,55,43,.2);color:#14372B;font-size:15px;font-weight:500;padding:15px;border-radius:999px;text-align:center">Send the receipt on WhatsApp</div>
         </a>
-        <span style="font-size:12px;color:#5E6B63;text-align:center;line-height:1.5">In InstaPay choose Send money → Bank account → Crédit Agricole, paste the number, and send us the receipt. Sessions are added once we confirm the transfer.</span>
+        <span style="font-size:12px;color:#5E6B63;text-align:center;line-height:1.5">Your sessions are added once we confirm the transfer.</span>
       </div>
 
-      <div onClick="{{ payCash }}" style="text-align:center;cursor:pointer;padding-top:2px">
+      <div class="hit" onClick="{{ payCash }}" style="text-align:center;cursor:pointer;padding-top:2px">
         <span style="font-size:12px;color:#5E6B63;text-decoration:underline">Paying cash at the desk?</span>
       </div>
     </div>
@@ -1367,7 +1398,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
 <sc-if value="{{ docOpen }}" hint-placeholder-val="{{ false }}">
   <div style="position:absolute;inset:0;background:#FAF7F0;display:flex;flex-direction:column;z-index:20">
     <div style="background:#14372B;padding:calc(20px + env(safe-area-inset-top)) 22px 20px;display:flex;align-items:center;gap:14px">
-      <button onClick="{{ closeDoc }}" style="background:transparent;border:none;color:#C9A24A;font-size:22px;cursor:pointer;padding:0;line-height:1">‹</button>
+      <button class="hit" onClick="{{ closeDoc }}" style="background:transparent;border:none;color:#C9A24A;font-size:22px;cursor:pointer;padding:0;line-height:1">‹</button>
       <span style="font-family:Marcellus,serif;font-size:19px;color:#FAF7F0">{{ docTitle }}</span>
     </div>
     <div class="eqscroll" style="flex:1;overflow-y:auto;padding:22px;display:flex;flex-direction:column;gap:20px">
@@ -1380,7 +1411,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
       <div style="height:8px"></div>
     </div>
     <div style="padding:14px 22px 20px;border-top:1px solid rgba(20,55,43,.08)">
-      <button onClick="{{ closeDoc }}" style="border:none;background:#14372B;color:#FAF7F0;font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;width:100%" style-hover="background:#0F2A20">Close</button>
+      <button class="hit" onClick="{{ closeDoc }}" style="border:none;background:#14372B;color:#FAF7F0;font-size:15px;font-weight:600;padding:15px;border-radius:999px;cursor:pointer;width:100%" style-hover="background:#0F2A20">Close</button>
     </div>
   </div>
 </sc-if>
@@ -1389,6 +1420,13 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
   <div style="position:absolute;inset:0;background:rgba(20,55,43,.55);display:flex;flex-direction:column;justify-content:flex-end;z-index:25">
     <div class="eqnote eqscroll" role="dialog" aria-modal="true" aria-label="What did you learn" style="max-height:92%;overflow-y:auto;background:#FAF7F0;border-radius:30px 30px 0 0;padding:26px 22px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px;animation:eqsheet .34s ease-out both">
       <div style="display:flex;flex-direction:column;gap:8px">
+        <sc-if value="{{ family }}" hint-placeholder-val="{{ false }}">
+            <div class="eqscroll" role="group" aria-label="Choose the rider" style="flex:none;display:flex;gap:7px;overflow-x:auto;margin-bottom:6px">
+              <sc-for list="{{ kids }}" as="k" hint-placeholder-count="2">
+                <button onClick="{{ k.pick }}" style="flex:none;display:flex;align-items:center;gap:7px;border:1px solid {{ k.line }};background:{{ k.bg }};color:{{ k.fg }};font-size:13px;font-weight:600;padding:10px 16px;border-radius:999px;cursor:pointer">{{ k.name }}<sc-if value="{{ k.dot }}" hint-placeholder-val="{{ false }}"><span title="A lesson note is waiting" style="width:7px;height:7px;border-radius:999px;background:#C9A24A"></span></sc-if></button>
+              </sc-for>
+            </div>
+          </sc-if>
         <span style="font-size:12px;color:#8A6A22;font-weight:600">{{ noteWhen }}</span>
         <span style="font-family:Marcellus,serif;font-size:27px;line-height:1.15;color:#14372B">{{ noteTitle }}</span>
         <span style="font-size:14px;color:#5E6B63;line-height:1.5">Recalling a lesson in your own words is what makes it stick. It is called active recall.</span>
@@ -1399,11 +1437,13 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
           <span style="font-size:12px;line-height:1.4;color:{{ noteHintColor }}">{{ noteHint }}</span>
           <sc-if value="{{ micIdle }}" hint-placeholder-val="{{ true }}">
             <div style="flex:none;display:flex;align-items:center;gap:9px">
+            <sc-if value="{{ micPick }}" hint-placeholder-val="{{ true }}">
             <div role="group" aria-label="Language you will speak" style="display:flex;background:rgba(20,55,43,.06);border-radius:999px;padding:3px">
               <sc-for list="{{ micLangs }}" as="k" hint-placeholder-count="2">
                 <button onClick="{{ k.pick }}" style="border:none;background:{{ k.bg }};color:{{ k.fg }};font-size:12px;font-weight:600;padding:8px 10px;border-radius:999px;cursor:pointer">{{ k.t }}</button>
               </sc-for>
             </div>
+            </sc-if>
             <button onClick="{{ micStart }}" aria-label="Say it instead" style="flex:none;width:46px;height:46px;border-radius:999px;border:none;background:#14372B;color:#FAF7F0;display:flex;align-items:center;justify-content:center;cursor:pointer" style-hover="background:#0F2A20"><svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" sc-camel-stroke-width="1.7" sc-camel-stroke-linecap="round" sc-camel-stroke-linejoin="round"><rect x="9" y="3.2" width="6" height="11.2" rx="3"/><path d="M5.6 11.6a6.4 6.4 0 0 0 12.8 0M12 18v2.8"/></svg></button>
             </div>
           </sc-if>
@@ -1416,7 +1456,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
         </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:12px">
-        <div onClick="{{ noteToggleGuide }}" role="button" style="display:flex;align-items:center;gap:7px;cursor:pointer;align-self:flex-start;padding:4px 0">
+        <div class="hit" onClick="{{ noteToggleGuide }}" role="button" style="display:flex;align-items:center;gap:7px;cursor:pointer;align-self:flex-start;padding:4px 0">
           <span style="font-size:13px;color:#8A6A22;font-weight:600;text-decoration:underline;text-underline-offset:3px">{{ noteGuideLabel }}</span>
         </div>
         <sc-if value="{{ noteGuideOpen }}" hint-placeholder-val="{{ false }}">
@@ -1446,7 +1486,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
 <sc-if value="{{ journalOpen }}" hint-placeholder-val="{{ false }}">
   <div style="position:absolute;inset:0;background:#FAF7F0;display:flex;flex-direction:column;z-index:20">
     <div style="background:#14372B;padding:calc(20px + env(safe-area-inset-top)) 22px 24px;display:flex;flex-direction:column;gap:16px">
-      <button onClick="{{ closeJournal }}" aria-label="Back" style="align-self:flex-start;background:transparent;border:none;color:#C9A24A;font-size:24px;cursor:pointer;padding:4px 12px 4px 0;line-height:1">‹</button>
+      <button class="hit" onClick="{{ closeJournal }}" aria-label="Back" style="align-self:flex-start;background:transparent;border:none;color:#C9A24A;font-size:24px;cursor:pointer;padding:4px 12px 4px 0;line-height:1">‹</button>
       <div style="display:flex;flex-direction:column;gap:6px">
         <span style="font-family:Marcellus,serif;font-size:27px;line-height:1.15;color:#FAF7F0">{{ firstName }}'s riding journal</span>
         <span style="font-size:13px;color:rgba(250,247,240,.7)">{{ journalSub }}</span>
@@ -1534,7 +1574,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
 <sc-if value="{{ helpOpen }}" hint-placeholder-val="{{ false }}">
   <div style="position:absolute;inset:0;background:#FAF7F0;display:flex;flex-direction:column;z-index:30">
     <div style="background:#14372B;padding:calc(20px + env(safe-area-inset-top)) 22px 20px;display:flex;align-items:center;gap:14px">
-      <button onClick="{{ closeHelp }}" style="background:transparent;border:none;color:#C9A24A;font-size:22px;cursor:pointer;padding:0;line-height:1">‹</button>
+      <button class="hit" onClick="{{ closeHelp }}" style="background:transparent;border:none;color:#C9A24A;font-size:22px;cursor:pointer;padding:0;line-height:1">‹</button>
       <span style="font-family:Marcellus,serif;font-size:19px;color:#FAF7F0">How to use the app</span>
     </div>
     <div class="eqscroll" style="flex:1;overflow-y:auto;padding:18px 22px 24px;display:flex;flex-direction:column;gap:9px">
@@ -1670,9 +1710,22 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
   <div style="position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:40">{{ confettiEl }}</div>
 </sc-if>
 
+<sc-if value="{{ working }}" hint-placeholder-val="{{ false }}">
+  <div aria-hidden="true" style="position:absolute;left:0;right:0;top:0;height:3px;overflow:hidden;z-index:59;opacity:0;animation:eqshow .1s linear .35s both"><div style="width:32%;height:100%;background:#C9A24A;animation:eqbar 1.1s ease-in-out infinite"></div></div>
+</sc-if>
+<sc-if value="{{ resuming }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0;z-index:58;background:#14372B;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:30px">
+    <img src="assets/equicare-crest.png" alt="Equicare" style="height:96px;width:auto">
+    <sc-if value="{{ resumeOk }}" hint-placeholder-val="{{ true }}"><span style="width:22px;height:22px;border-radius:999px;border:2px solid rgba(250,247,240,.25);border-top-color:#C9A24A;animation:eqspin .8s linear infinite"></span></sc-if>
+    <sc-if value="{{ resumeFail }}" hint-placeholder-val="{{ false }}">
+      <span style="font-size:15px;color:#FAF7F0;line-height:1.5">No connection. Check the internet and try again.</span>
+      <button onClick="{{ resumeRetry }}" style="border:none;background:#C9A24A;color:#14372B;font-size:15px;font-weight:600;padding:14px 30px;border-radius:999px;cursor:pointer">Try again</button>
+    </sc-if>
+  </div>
+</sc-if>
 <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
-  <div style="position:absolute;left:18px;right:18px;bottom:96px;background:#14372B;color:#FAF7F0;border-radius:18px;padding:15px 18px;font-size:14px;box-shadow:0 10px 30px rgba(20,55,43,.35);display:flex;align-items:center;gap:10px">
-    <span style="color:#C9A24A;font-size:16px">✓</span><span>{{ toastText }}</span>
+  <div role="status" style="position:absolute;left:18px;right:18px;top:calc(14px + env(safe-area-inset-top));z-index:60;background:{{ toastBg }};border:1px solid rgba(250,247,240,.18);color:#FAF7F0;border-radius:18px;padding:15px 18px;font-size:14px;box-shadow:0 10px 30px rgba(20,55,43,.35);display:flex;align-items:center;gap:10px">
+    <span style="color:#C9A24A;font-size:16px">{{ toastMark }}</span><span style="line-height:1.45">{{ toastText }}</span>
   </div>
 </sc-if>
 
@@ -1682,6 +1735,39 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:430,&quot;height&quot;:900},&quot;showSpotCounts&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Privacy&quot;},&quot;horsesTotal&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:4,&quot;min&quot;:1,&quot;max&quot;:8,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Capacity&quot;},&quot;cancelWindowHours&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:24,&quot;min&quot;:0,&quot;max&quot;:72,&quot;unit&quot;:&quot;h&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Rules&quot;},&quot;horizonDays&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:14,&quot;min&quot;:7,&quot;max&quot;:30,&quot;unit&quot;:&quot;d&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Rules&quot;}}">
 const DAY_NAMES = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const MON_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+// Phones send a sentence again and again while it is being said, each time a
+// little corrected. In Arabic the corrections change earlier words, so the new
+// version replaces the old one unless it is clearly a new part.
+function speechMerge() {
+  const norm = t => t.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[^a-z0-9\u0621-\u064A ]+/g, " ").trim().split(/\s+/).filter(Boolean);
+  const near = (a, b) => { if (a === b) return true; const n = Math.min(a.length, b.length); if (n < 3) return false; let k = 0; while (k < n && a[k] === b[k]) k++; return k >= Math.max(2, n - 2); };
+  // How many words the two share, in order.
+  const shared = (a, b) => { const row = new Array(b.length + 1).fill(0); for (const x of a) { let d = 0; for (let j = 1; j <= b.length; j++) { const t = row[j]; row[j] = near(x, b[j - 1]) ? d + 1 : Math.max(row[j], row[j - 1]); d = t; } } return row[b.length]; };
+  const same = (a, b) => { const x = norm(a), y = norm(b); if (!x.length || !y.length) return false; return shared(x, y) >= Math.max(1, Math.ceil(Math.min(x.length, y.length) * 0.5)); };
+  const clean = t => String(t || "").replace(/\s+/g, " ").trim();
+  let kept = "", live = "";
+  const join = (a, b) => a && b ? a + " " + b : a || b;
+  return {
+    add(list) {
+      let now = "";
+      for (const raw of list) {
+        const t = clean(raw);
+        if (!t) continue;
+        if (!now) now = t;
+        else if (same(now, t)) now = norm(t).length >= norm(now).length ? t : now;
+        else now = now + " " + t;
+      }
+      if (!now) return join(kept, live);                       // an empty update never wipes the words
+      const a = norm(live).length, b = norm(now).length;
+      if (live && !same(live, now) && a >= 2 && b < a) { kept = join(kept, live); live = now; }   // it started over after a pause
+      else if (live && same(live, now) && b < a * 0.6) return join(kept, live);                    // a cut-down copy: keep the full one
+      else live = now;
+      if (kept && same(kept, live) && norm(live).length >= norm(kept).length) kept = "";
+      return join(kept, live);
+    },
+    text() { return join(kept, live); }
+  };
+}
 const micLang0 = () => {
   try { const v = window.localStorage.getItem("equicare.micLang"); if (v === "ar" || v === "en") return v; } catch (e) {}
   return (navigator.languages || [navigator.language || ""]).some(l => /^ar/i.test(l)) ? "ar" : "en";
@@ -2099,8 +2185,9 @@ class Component extends DCLogic {
       phoneEdit: false, phoneEditCc: "EG", phoneEditVal: "", phoneConfirm: false,
       help: false, helpOpenId: null, docsOpen: false, detailsOpen: false, historyOpen: false, confetti: false,
       addRider: false, addName: "", addMember: "", addDob: "", addErr: "", addRidden: "",
-      avail: {}, availFor: null, busy: false,
-      notesOn: !LIVE, noteVoice: !LIVE, noteText: "", noteFor: "", noteVia: "typed", noteGuide: false, mic: "", micKb: false, micLang: micLang0(), journal: false,
+      avail: {}, availFor: null, availKey: null, busy: false, toastBad: false,
+      resume: (() => { try { return LIVE && window.localStorage.getItem("equicare.session") ? "wait" : ""; } catch (e) { return ""; } })(),
+      notesOn: !LIVE, noteVoice: !LIVE, noteText: "", noteFor: "", noteVia: "typed", noteGuide: false, mic: "", micKb: false, micSrv: false, micLang: micLang0(), journal: false,
       notesDue: LIVE ? [] : [{ booking:"b3", rider:"r1", at:new Date(2026,8,4,18,30), level:2 }],
       notes: LIVE ? [] : [
         { id:"n1", rider:"r1", at:new Date(2026,7,28,19,0), level:2, body:"I learned to look where I want to go and the horse follows." },
@@ -2151,7 +2238,7 @@ class Component extends DCLogic {
     if (LIVE) {
       let remembered = false;
       try { remembered = !!window.localStorage.getItem("equicare.session"); } catch (e) {}
-      if (remembered) dbReady().then(db => db.hasSession()).then(has => { if (has) return this.loadLive({ screen:"app" }); }).catch(() => {});
+      if (remembered) this.resume();
     }
     this.checkUpgrade();
     // The admin may move a rider up while the app is already open on the phone.
@@ -2171,6 +2258,16 @@ class Component extends DCLogic {
     window.addEventListener("focus", this._onWake);
     window.addEventListener("storage", this._onWake);
     document.addEventListener("visibilitychange", this._onWake);
+    this._onPop = () => {
+      if (this._backSkip) { this._backSkip = false; return this.syncBack(); }
+      this._backOn = false;
+      const t = this.backTarget();
+      if (t) this.setState(t);
+    };
+    window.addEventListener("popstate", this._onPop);
+    // The Go key on the phone's keyboard signs in.
+    this._onKey = e => { if (e.key === "Enter" && e.target && e.target.matches && e.target.matches("input[data-field]")) { e.preventDefault(); e.target.blur(); this.renderVals().doLogin(); } };
+    document.addEventListener("keydown", this._onKey);
     // Slide-to-cancel: follow the thumb while dragging, spring back if released early.
     const slideEls = () => Array.from(document.querySelectorAll(".eqslide input[type=range]"));
     const paint = el => {
@@ -2190,7 +2287,25 @@ class Component extends DCLogic {
     ["pointerup", "pointercancel", "touchend", "touchcancel", "mouseup", "change"].forEach(n => document.addEventListener(n, this._onSlideEnd, true));
   }
 
+  backTarget() {
+    const st = this.state;
+    if (st.screen === "signup") return st.step > 1 ? { step: st.step - 1, suErr:"" } : { screen:"login" };
+    const off = { walk:null, phoneConfirm:false, confirmSheet:false, bookedAsk:false, claim:null, daysAsk:false, renewWarn:false, phoneEdit:false, pay:false, doc:null, journal:false, addRider:false, help:false, forgot:false };
+    for (const k in off) if (st[k]) return { [k]: off[k] };
+    if (st.screen !== "app") return null;
+    if (st.tour !== null || st.pf || this.noteDue()) return {};      // these are finished on screen
+    if (st.moving) return { moving:null, selTime:null, tab:"sessions", listMode:"upcoming" };
+    return st.tab !== "home" ? { tab:"home" } : null;
+  }
+  syncBack() {
+    if (this._backSkip) return;
+    const need = !!this.backTarget();
+    if (need && !this._backOn) { this._backOn = true; try { window.history.pushState({ eq:1 }, ""); } catch (e) {} }
+    else if (!need && this._backOn) { this._backOn = false; this._backSkip = true; window.history.back(); }
+  }
+
   componentDidUpdate() {
+    this.syncBack();
     if (LIVE && this.state.screen === "app" && this.state.tab === "book") {
       const r = this.rider();
       const hasCard = !!r.expiresOn || r.credits > 0 || (r.lifetime || 0) > 0;
@@ -2198,7 +2313,7 @@ class Component extends DCLogic {
       const key = r.id + ":" + lv.join(",") + ":" + (this.state.moving || "");
       if (this.state.availFor !== key && this._slotReq !== key) {
         this._slotReq = key;
-        this.loadSlots(lv, key).catch(e => this.flash(e.message)).then(() => { this._slotReq = null; });
+        this.loadSlots(lv, key).catch(e => this.flash(e.message, true)).then(() => { this._slotReq = null; });
       }
     }
     if (LIVE && this.state.screen === "app" && this.state.tour === null && !this.state.pf) {
@@ -2239,6 +2354,8 @@ class Component extends DCLogic {
     clearTimeout(this._cf);
     clearTimeout(this._tm);
     this.micStop(false);
+    window.removeEventListener("popstate", this._onPop);
+    document.removeEventListener("keydown", this._onKey);
     if (this._onSlideInput) {
       document.removeEventListener("input", this._onSlideInput, true);
       ["pointerup", "pointercancel", "touchend", "touchcancel", "mouseup", "change"].forEach(n => document.removeEventListener(n, this._onSlideEnd, true));
@@ -2254,6 +2371,17 @@ class Component extends DCLogic {
   }
 
   // Everything this phone may see, in one call, mapped onto the app's own shapes.
+  // A rider who stayed signed in goes straight to Home, without the sign-in page flashing by.
+  resume() {
+    this.setState({ resume: "wait" });
+    dbReady().then(db => db.hasSession()).then(has => {
+        if (has) return this.loadLive({ screen:"app" });
+        if (navigator.onLine === false) throw new Error("No connection");
+      })
+      .then(() => this.setState({ resume: "" }))
+      .catch(e => { if (/connection/i.test(e && e.message || "")) this.setState({ resume: "fail" }); else { this.setState({ resume: "" }); } });
+  }
+
   async loadLive(extra) {
     const db = await dbReady();
     const d = await db.rpc("my_data");
@@ -2280,6 +2408,8 @@ class Component extends DCLogic {
       reward:r.promo.reward, value:r.promo.value, level:r.promo.level || 0, applied:false }));
     const part = Object.assign({ riders, bookings, promoUses: uses }, extra || {});
     if (d.whatsapp && /^\d{8,15}$/.test(d.whatsapp)) part.waDigits = d.whatsapp;
+    if (d.horizon > 0) part.horizon = Number(d.horizon);
+    if (d.cancel_hours > 0) part.cancelHours = Number(d.cancel_hours);
     part.ipLink = /^https:\/\/ipn\.eg\/S\/\S+/i.test(String(d.instapay || "").trim()) ? String(d.instapay).trim() : "";
     if (!riders.length && part.screen === "app") delete part.screen;
     this.setState(s => {
@@ -2319,56 +2449,117 @@ class Component extends DCLogic {
     return d || null;
   }
 
-  // The microphone uses the phone's own speech recognition (Apple or Google).
-  // It is free, and no recording reaches Equicare. Where a phone does not allow
-  // it, the keyboard's own microphone does the same job.
-  micStart(booking) {
+  // The microphone. When Equicare's free speech service is connected (see
+  // api/transcribe.js) one tap understands Arabic and English together. Until
+  // then, or if it fails, the phone's own recognition does the job.
+  micCheck() {
+    if (this._micAsked) return;
+    this._micAsked = true;
+    if (typeof MediaRecorder === "undefined" || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) return;
+    fetch("api/transcribe", { cache: "no-store" }).then(r => r.json()).then(d => { if (d && d.ready === true) this.setState({ micSrv: true }); }).catch(() => {});
+  }
+  micStart(booking) { return this.state.micSrv && LIVE ? this.micRecord(booking) : this.micPhone(booking); }
+
+  async micRecord(booking) {
+    if (this._rec || this.state.mic) return;
+    this.setState({ mic: "wait" });
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
+    catch (e) { this.setState({ mic: "" }); return this.flash("Allow the microphone for this app, or use the microphone on your keyboard.", true); }
+    const shut = () => stream.getTracks().forEach(t => t.stop());
+    const due = this.noteDue();
+    if (!due || due.booking !== booking) { shut(); return this.setState({ mic: "" }); }
+    try {
+      const kind = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg"].find(t => MediaRecorder.isTypeSupported(t));
+      const rec = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 48000 }, kind ? { mimeType: kind } : {})), parts = [];
+      this._rec = rec; rec._keep = true;
+      rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
+      rec.onstop = () => {
+        clearTimeout(this._micB); shut();
+        if (this._rec === rec) this._rec = null;
+        if (rec._keep) this.micSend(new Blob(parts, { type: rec.mimeType || kind || "audio/webm" }), booking);
+        else this.setState({ mic: "" });
+      };
+      rec.start();
+      this.setState({ mic: "on" });
+      this._micB = setTimeout(() => this.micStop(true), 40000);
+    } catch (e) { this._rec = null; shut(); this.setState({ mic: "", micSrv: false }); this.flash("Tap the microphone again.", true); }
+  }
+
+  async micSend(blob, booking) {
+    this.setState({ mic: "busy" });
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const late = setTimeout(() => ctl && ctl.abort(), 20000);
+    try {
+      const b64 = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(",")[1] || ""); f.onerror = no; f.readAsDataURL(blob); });
+      const db = await dbReady(), c = await db.load(), g = await c.auth.getSession();
+      const r = await fetch("api/transcribe", { method: "POST", signal: ctl ? ctl.signal : undefined,
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + g.data.session.access_token },
+        body: JSON.stringify({ booking, type: blob.type, audio: b64 }) });
+      if (!r.ok) throw new Error("server");
+      const said = String((await r.json()).text || "").trim();
+      if (!said) { this.setState({ mic: "" }); return this.flash("We did not hear you. Tap and try again.", true); }
+      this.setState(s => {
+        const had = s.noteFor === booking ? s.noteText.trim() : "";
+        return { mic: "", noteFor: booking, noteVia: "voice", noteText: had ? had + " " + said : said };
+      });
+    } catch (e) {
+      this.setState({ mic: "", micSrv: false });
+      this.flash("Tap the microphone and say it once more.", true);
+    } finally { clearTimeout(late); }
+  }
+
+  micPhone(booking) {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR || this._rec) return;
     const had = (this.state.noteFor === booking ? this.state.noteText : "").trim();
-    const rec = new SR();
-    let heard = "", why = "", alive = false;
+    const rec = new SR(), said = speechMerge();
+    let why = "", alive = false;
     this._rec = rec; rec._keep = true;
     rec.lang = this.state.micLang === "ar" ? "ar-EG" : "en-US";
     rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
-    rec.onstart = () => { this.setState({ mic: "on" }); };
+    rec.onstart = () => { if (this._rec === rec) this.setState({ mic: "on" }); };
     rec.onaudiostart = () => { alive = true; };
     rec.onresult = e => {
-      if (!rec._keep) return;
+      if (!rec._keep || this._rec !== rec) return;
       alive = true;
-      // Some Android phones repeat the sentence so far in every result.
-      let all = "";
-      for (let k = 0; k < e.results.length; k++) {
-        const t = String(e.results[k][0].transcript || "").trim();
-        if (t) all = t.indexOf(all) === 0 ? t : all + " " + t;
-      }
-      heard = all;
-      this.setState({ noteFor: booking, noteVia: "voice", noteText: had ? had + " " + heard : heard });
+      const list = [];
+      for (let k = 0; k < e.results.length; k++) list.push(String((e.results[k][0] || {}).transcript || ""));
+      const text = said.add(list);
+      if (text) this.setState({ noteFor: booking, noteVia: "voice", noteText: had ? had + " " + text : text });
     };
     rec.onerror = e => { why = why || String(e.error || "failed"); };
     const done = () => {
       if (this._rec !== rec) return;
-      clearTimeout(this._micA); clearTimeout(this._micB);
+      clearTimeout(this._micA); clearTimeout(this._micB); clearTimeout(this._micC);
       this._rec = null;
-      const kb = !heard && rec._keep && why && !/^(no-speech|aborted|network)$/.test(why);
+      const got = !!said.text();
+      const kb = !got && rec._keep && why && !/^(no-speech|aborted|network)$/.test(why);
       this.setState(kb ? { mic: "", micKb: true } : { mic: "" });
-      if (!rec._keep || heard) return;
-      if (kb) this.flash(why === "not-allowed" ? "The microphone is blocked. Tap the box and use the microphone on your keyboard." : "Tap the box, then the microphone on your keyboard.");
-      else this.flash(why === "network" ? "No connection. Type it, or try again." : "We did not hear you. Tap and try again.");
+      if (!rec._keep || got) return;
+      if (kb) this.flash("Tap the box, then the microphone on your keyboard.", true);
+      else this.flash(why === "network" ? "No connection. Type it, or try again." : "We did not hear you. Tap and try again.", true);
     };
+    rec._done = done;
     rec.onend = done;
     this.setState({ mic: "wait" });
     try { rec.start(); } catch (e) { why = "failed"; return done(); }
     // A phone that never answers must not leave the button spinning.
-    this._micA = setTimeout(() => { if (!alive && this.state.mic === "on") { why = "failed"; try { rec.abort(); } catch (e) {} setTimeout(done, 300); } }, 9000);
-    this._micB = setTimeout(() => { this.micStop(true); setTimeout(done, 2500); }, 40000);
+    this._micA = setTimeout(() => { if (!alive) { why = "failed"; try { rec.abort(); } catch (e) {} setTimeout(done, 300); } }, 9000);
+    this._micB = setTimeout(() => this.micStop(true), 40000);
   }
+
   micStop(keep) {
     const r = this._rec;
     if (!r) return;
     r._keep = !!keep;
-    try { if (keep) r.stop(); else r.abort(); } catch (e) {}
-    if (!keep) { clearTimeout(this._micA); clearTimeout(this._micB); this._rec = null; this.setState({ mic: "" }); }
+    if (r._done) {
+      try { if (keep) r.stop(); else r.abort(); } catch (e) {}
+      // Some iPhones never report the end after Stop.
+      if (keep) { clearTimeout(this._micC); this._micC = setTimeout(r._done, 1500); return; }
+      clearTimeout(this._micA); clearTimeout(this._micB); clearTimeout(this._micC);
+      this._rec = null; this.setState({ mic: "" });
+    } else if (r.state !== "inactive") r.stop();
   }
 
   async loadSlots(levels, key) {
@@ -2389,7 +2580,7 @@ class Component extends DCLogic {
       else if (x.spots_free > prev.spots) avail[t] = Object.assign(cur, { closed: cur.closed && prev.closed });
       else prev.closed = prev.closed && cur.closed;
     });
-    this.setState({ avail, availFor: key });
+    this.setState({ avail, availFor: key, availKey: key });
   }
 
   // One database step at a time; any refusal comes back as a plain sentence.
@@ -2398,7 +2589,7 @@ class Component extends DCLogic {
     this._busy = true;
     this.setState({ busy:true });
     return dbReady().then(fn)
-      .catch(e => { const m = (e && e.message) || "Something went wrong. Try again."; if (onErr) onErr({ message: m }); else this.flash(m); })
+      .catch(e => { const m = (e && e.message) || "Something went wrong. Try again."; if (onErr) onErr({ message: m }); else this.flash(m, true); })
       .then(() => { this._busy = false; this.setState({ busy:false }); });
   }
 
@@ -2447,16 +2638,17 @@ class Component extends DCLogic {
       dob: "", member: "", guardian: "", err: "" }, dobP: Object.assign({}, s.dobP, { pf: { d:"", m:"", y:"" } }) }));
   }
 
-  flash(msg) {
-    this.setState({ toast: msg });
+  flash(msg, bad) {
+    this.setState({ toast: msg, toastBad: !!bad });
     clearTimeout(this._t);
-    this._t = setTimeout(() => this.setState({ toast:"" }), 2600);
+    this._t = setTimeout(() => this.setState({ toast:"" }), Math.max(2600, String(msg).length * 65));
   }
 
   availableDates(days) {
     const out = [];
-    for (let i = 0; i < (this.props.horizonDays ?? 14); i++) {
+    for (let i = 0; i <= (this.state.horizon || this.props.horizonDays || 14); i++) {
       const d = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() + i);
+      if (i === 0 && NOW.getHours() >= SAME_DAY_CUTOFF) continue;   // today is closed: do not offer it
       if (days.indexOf(d.getDay()) !== -1) out.push(d);
     }
     return out;
@@ -2510,7 +2702,7 @@ class Component extends DCLogic {
     if (LIVE) NOW = new Date();
     const st = this.state, S = v => this.setState(v);
     const counts = this.props.showSpotCounts ?? false;
-    const cancelWindow = this.props.cancelWindowHours ?? 24;
+    const cancelWindow = st.cancelHours || (this.props.cancelWindowHours ?? 24);
     const r = this.rider();
     const cfg = LEVELS[r.level];
     const hour = NOW.getHours();
@@ -2542,8 +2734,13 @@ class Component extends DCLogic {
     const activeDays = testMode ? testCfg.days : cfg.days;
 
     const dates = activeDays.length ? this.availableDates(activeDays) : [];
-    const selDate = st.selDate ? new Date(st.selDate) : (dates[0] || null);
-    const slots = selDate ? this.slotsFor(selDate, r.level, testMode ? testCfg : null) : [];
+    // Until this rider's times have arrived, show that they are loading, never another rider's.
+    const slotKey = r.id + ":" + (needsTest ? [1, 2] : [r.level]).join(",") + ":" + (st.moving || "");
+    const slotsWait = LIVE && st.tab === "book" && st.availKey !== slotKey;
+    const dayTimes = d => this.slotsFor(d, r.level, testMode ? testCfg : null);
+    const picked = st.selDate ? dates.find(d => dateKey(d) === dateKey(new Date(st.selDate))) : null;
+    const selDate = picked || (slotsWait || st.tab !== "book" ? null : dates.find(d => dayTimes(d).some(x => !x.full))) || dates[0] || null;
+    const slots = selDate && !slotsWait ? dayTimes(selDate) : [];
     const sharedL = !testMode && (r.level === 2 || r.level === 3);
     const selTime = st.selTime;
 
@@ -2564,7 +2761,7 @@ class Component extends DCLogic {
     const birthdayToday = !!dobM && ((+dobM[2] - 1 === NOW.getMonth() && +dobM[3] === NOW.getDate())
       || (+dobM[2] === 2 && +dobM[3] === 29 && !isLeapY(NOW.getFullYear()) && NOW.getMonth() === 1 && NOW.getDate() === 28));
 
-    const chip = { booked:["rgba(46,125,91,.12)","#2E7D5B","Booked"], attended:["rgba(20,55,43,.08)","#14372B","Attended"], no_show:["rgba(155,58,34,.1)","#9B3A22","No-show"], cancelled:["rgba(20,55,43,.06)","#5E6B63","Cancelled"] };
+    const chip = { booked:["rgba(46,125,91,.12)","#2E7D5B","Booked"], attended:["rgba(20,55,43,.08)","#14372B","Came"], no_show:["rgba(155,58,34,.1)","#9B3A22","Missed"], cancelled:["rgba(20,55,43,.06)","#5E6B63","Cancelled"] };
 
     const list = (st.listMode === "upcoming" ? upcoming : past).map(b => {
       const hrs = (b.at.getTime() - NOW.getTime()) / 3600000;
@@ -2956,7 +3153,9 @@ class Component extends DCLogic {
         const copied = !!clean && cur.items.some(i => flat(i) === flat(clean));
         const long = clean.length > 400;
         const ready = words >= 3 && clean.length >= 10 && !long && !copied && !st.mic && !st.busy;
-        const canMic = st.noteVoice && !st.micKb && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+        if (due && st.noteVoice && LIVE) this.micCheck();
+        const srv = st.micSrv && LIVE;
+        const canMic = st.noteVoice && (srv || !st.micKb) && (srv || !!(window.SpeechRecognition || window.webkitSpeechRecognition));
         const mine = (st.notes || []).filter(n => n.rider === r.id).sort((a, b) => b.at - a.at);
         const months = [];
         mine.forEach(n => {
@@ -2968,20 +3167,21 @@ class Component extends DCLogic {
         const done = s2 => ({ notesDue: s2.notesDue.filter(x => x.booking !== due.booking), noteText:"", noteFor:"", noteVia:"typed", noteGuide:false });
         return {
           noteOpen: !!due,
-          noteWhen: due ? (st.riders.length > 1 ? r.name.split(" ")[0] + " · " : "") + whenLabel(due.at) + " · Level " + due.level : "",
+          noteWhen: due ? whenLabel(due.at) + " · Level " + due.level : "",
           noteTitle: due && dateKey(due.at) === dateKey(NOW) ? "What did you learn today?" : "What did you learn in this lesson?",
           noteText: text,
           notePlaceholder: "Today I learned… / اتعلمت النهارده…",
           onNoteText: e => { const v = e.target.value; if (due) this.setState({ noteText: v, noteFor: due.booking }); },
           noteBorder: st.mic === "on" ? "#9B3A22" : "rgba(20,55,43,.16)",
           noteHint: st.mic === "on" ? "Listening… Tap to finish."
+            : st.mic === "busy" ? "Writing it down…"
             : long ? "Keep it to one or two sentences."
             : copied ? "That is from the list. Say it your own way."
             : clean && !ready && !st.busy ? "A few more words."
             : clean ? "Check it, then save."
-            : canMic ? "Type it, or say it." : "One sentence. Type it, or use the microphone on your keyboard.",
+            : canMic ? (srv ? "Type it, or say it in Arabic, English or both." : "Type it, or say it.") : "One sentence. Type it, or use the microphone on your keyboard.",
           noteHintColor: long || copied || st.mic === "on" ? "#9B3A22" : "#5E6B63",
-          micIdle: canMic && !st.mic, micOn: st.mic === "on", micBusy: st.mic === "wait",
+          micIdle: canMic && !st.mic, micOn: st.mic === "on", micBusy: st.mic === "wait" || st.mic === "busy", micPick: !srv,
           micLangs: ["ar", "en"].map(k => ({ t: k === "ar" ? "عربي" : "English", bg: st.micLang === k ? "#14372B" : "transparent", fg: st.micLang === k ? "#FAF7F0" : "#5E6B63",
             pick: () => { try { window.localStorage.setItem("equicare.micLang", k); } catch (e) {} S({ micLang: k }); } })),
           micStart: () => { if (due) this.micStart(due.booking); }, micStop: () => this.micStop(true),
@@ -3174,6 +3374,18 @@ class Component extends DCLogic {
       todayLabel: NOW.getDate() + " " + MON_NAMES[NOW.getMonth()] + " " + NOW.getFullYear(),
 
       greeting: hour < 12 ? "Good morning" : (hour < 17 ? "Good afternoon" : "Good evening"),
+      family: st.riders.length > 1, familyBook: st.riders.length > 1 && !st.moving,
+      kids: st.riders.map(x => {
+        const on = x.id === r.id, first = x.name.split(" ")[0];
+        const same = st.riders.filter(y => y.name.split(" ")[0] === first).length > 1;
+        return { name: same ? x.name.split(" ").slice(0, 2).join(" ") : first,
+          dot: !on && (st.notesDue || []).some(n => n.rider === x.id),
+          bg: on ? "#14372B" : "transparent", fg: on ? "#FAF7F0" : "#14372B", line: on ? "#14372B" : "rgba(20,55,43,.22)",
+          dbg: on ? "#C9A24A" : "transparent", dfg: on ? "#14372B" : "#FAF7F0", dline: on ? "#C9A24A" : "rgba(250,247,240,.35)",
+          pick: () => { if (on) return; this.micStop(false); S({ activeRider: x.id, selDate:null, selTime:null, calFor:null, noteGuide:false }); } };
+      }),
+      working: st.busy, resuming: st.screen === "login" && !!st.resume, resumeOk: st.resume === "wait", resumeFail: st.resume === "fail",
+      resumeRetry: () => this.resume(),
       firstName: r.name.split(" ")[0], riderName: r.name, initials: r.name.split(" ").map(p => p[0]).join("").slice(0,2),
       memberNo: r.member || "—", level: r.level, age,
       levelKnown: !needsTest && !(r.monthly && !hasCard) && !((r.levelOk === false || r.imported) && firstCard), levelPending: needsTest,
@@ -3378,6 +3590,8 @@ class Component extends DCLogic {
           selected: !!sel, open: !sel, pick: () => S({ selDate: d.getTime(), selTime: null }) };
       }),
       selectedDateLabel: selDate ? DAY_NAMES[selDate.getDay()] + " " + selDate.getDate() + " " + MON_NAMES[selDate.getMonth()] : "",
+      slotsMsgOn: slotsWait || (!!selDate && !slots.length),
+      slotsMsg: slotsWait ? "Finding the open times…" : "No open times on this day. Pick another day.",
       fillNoteOn: LIVE && sharedL && !!selDate && (slots.hiddenFill || 0) > 0,
       fillNote: "To keep group lessons full, a time with nobody in it opens only after the earlier times fill up. Times that already have riders show first.",
       fillAskHref: waLink(st.waDigits, "Hello Equicare, I would like a different time on " + (selDate ? DAY_NAMES[selDate.getDay()] + " " + selDate.getDate() + " " + MON_NAMES[selDate.getMonth()] : "") + " for " + r.name + " (" + r.member + "). Is it possible?"),
@@ -3515,7 +3729,7 @@ class Component extends DCLogic {
               p_ability: testMode && chosenTest ? chosenTest.label : null, p_notes: testMode ? (st.testNotes || null) : null });
             await this.loadLive({ moving:null, selTime:null, tab:"sessions", listMode:"upcoming", bookMode:"session", confirmSheet:false, availFor:null });
             this.flash((moving ? "Moved to " : testMode ? "Test booked · " : "Booked · ") + whenLabel(at));
-          }, e => { this.setState({ confirmSheet:false, availFor:null }); this.flash(e.message); this.loadNotes(); });
+          }, e => { this.setState({ confirmSheet:false, availFor:null }); this.flash(e.message, true); this.loadNotes(); });
         }
         if (st.moving) {
           const mid = st.moving;
@@ -3846,7 +4060,7 @@ class Component extends DCLogic {
       sessionsColor: st.tab === "sessions" ? "#14372B" : "#9AA79F", sessionsWeight: st.tab === "sessions" ? "600" : "500",
       profileColor: st.tab === "profile" ? "#14372B" : "#9AA79F", profileWeight: st.tab === "profile" ? "600" : "500",
 
-      toast: !!st.toast, toastText: st.toast
+      toast: !!st.toast, toastText: st.toast, toastMark: st.toastBad ? "!" : "✓", toastBg: st.toastBad ? "#7E2E1A" : "#14372B"
     };
   }
 }
