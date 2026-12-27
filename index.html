@@ -1398,7 +1398,14 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px">
           <span style="font-size:12px;line-height:1.4;color:{{ noteHintColor }}">{{ noteHint }}</span>
           <sc-if value="{{ micIdle }}" hint-placeholder-val="{{ true }}">
+            <div style="flex:none;display:flex;align-items:center;gap:9px">
+            <div role="group" aria-label="Language you will speak" style="display:flex;background:rgba(20,55,43,.06);border-radius:999px;padding:3px">
+              <sc-for list="{{ micLangs }}" as="k" hint-placeholder-count="2">
+                <button onClick="{{ k.pick }}" style="border:none;background:{{ k.bg }};color:{{ k.fg }};font-size:12px;font-weight:600;padding:8px 10px;border-radius:999px;cursor:pointer">{{ k.t }}</button>
+              </sc-for>
+            </div>
             <button onClick="{{ micStart }}" aria-label="Say it instead" style="flex:none;width:46px;height:46px;border-radius:999px;border:none;background:#14372B;color:#FAF7F0;display:flex;align-items:center;justify-content:center;cursor:pointer" style-hover="background:#0F2A20"><svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" sc-camel-stroke-width="1.7" sc-camel-stroke-linecap="round" sc-camel-stroke-linejoin="round"><rect x="9" y="3.2" width="6" height="11.2" rx="3"/><path d="M5.6 11.6a6.4 6.4 0 0 0 12.8 0M12 18v2.8"/></svg></button>
+            </div>
           </sc-if>
           <sc-if value="{{ micOn }}" hint-placeholder-val="{{ false }}">
             <button onClick="{{ micStop }}" aria-label="Stop and write it down" style="flex:none;width:46px;height:46px;border-radius:999px;border:none;background:#9B3A22;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:eqpulse 1.4s ease-out infinite"><span style="width:15px;height:15px;border-radius:4px;background:#FAF7F0"></span></button>
@@ -1675,6 +1682,10 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
 <script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:430,&quot;height&quot;:900},&quot;showSpotCounts&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Privacy&quot;},&quot;horsesTotal&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:4,&quot;min&quot;:1,&quot;max&quot;:8,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Capacity&quot;},&quot;cancelWindowHours&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:24,&quot;min&quot;:0,&quot;max&quot;:72,&quot;unit&quot;:&quot;h&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Rules&quot;},&quot;horizonDays&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:14,&quot;min&quot;:7,&quot;max&quot;:30,&quot;unit&quot;:&quot;d&quot;,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Rules&quot;}}">
 const DAY_NAMES = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const MON_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const micLang0 = () => {
+  try { const v = window.localStorage.getItem("equicare.micLang"); if (v === "ar" || v === "en") return v; } catch (e) {}
+  return (navigator.languages || [navigator.language || ""]).some(l => /^ar/i.test(l)) ? "ar" : "en";
+};
 const MON_FULL = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const LEVELS = {
   1: { days:[2,3,5,6], start:17, end:21, perBlock:1, card:5, price:1750, label:"5-lesson card" },
@@ -1809,7 +1820,7 @@ const HELP = [
   { q:"How do I sign in?", a:"• Type the rider's name\n• Type the membership number, like 26604/1\n\nSmall spelling differences are fine. If the name still is not recognised, the app asks for the date of birth instead." },
   { q:"I already ride at Equicare. Do I need the free test?", a:"No. When you create your account, pick I already ride at Equicare and choose your level. Equicare links your record and adds the sessions you have left, usually the same day." },
   { q:"How do I book a session?", a:"• Open Book and pick a day\n• Pick a free time\n• Check the details and confirm\n• One session comes off your card\n\nOnly the days your level rides are shown.",  img:"assets/help/book.jpg", ratio:"0.8519", imgH:"100.00%", top:"0.00%", shot:"The Book tab with a time selected" },
-  { q:"Why does the app ask what I learned?", a:"Recalling a lesson in your own words, from memory, helps you keep it. It is called active recall. After each lesson, write one sentence, in Arabic or English.\n\n• Type it, or tap the microphone and say it\n• Save it, and the app opens again\n\nAll your notes are in Profile, under Riding journal." },
+  { q:"Why does the app ask what I learned?", a:"Recalling a lesson in your own words, from memory, helps you keep it. It is called active recall. After each lesson, write one sentence, in Arabic or English.\n\n• Type it, or pick your language, tap the microphone and say it\n• Save it, and the app opens again\n\nAll your notes are in Profile, under Riding journal." },
   { q:"How do I cancel and get my session back?", a:"• Open Sessions and find the booking\n• Slide the “Slide to cancel” bar all the way to the right\n\nMore than 24 hours ahead: the session goes straight back on your card.\n\nInside 24 hours: the button is gone and the session is counted — the horses are already assigned.",  img:"assets/help/sessions.jpg", ratio:"2.1395", imgH:"490.91%", top:"-51.16%", shot:"A session card with the slide-to-cancel bar" },
   { q:"How do I renew my card?", a:"• Tap Renew on your card\n• Copy the account number and pay on InstaPay (Send money → Bank account → Crédit Agricole) or from your bank app\n• Send the receipt on WhatsApp\n\nSessions appear once Equicare confirms it. Paying cash at the desk is at the bottom of the same screen.",  img:"assets/help/renew.jpg", ratio:"0.9829", imgH:"115.38%", top:"-15.38%", shot:"The renew screen with the IBAN" },
   { q:"How does the card expiry work?", a:"• A card runs 30 days from its first session\n• The home screen counts the days left\n• Unused sessions stop at the end\n\nTravelling or unwell? Tell Equicare — they can add days to your card.",  img:"assets/help/card.jpg", ratio:"2.5556", imgH:"300.00%", top:"-113.89%", shot:"" },
@@ -2089,7 +2100,7 @@ class Component extends DCLogic {
       help: false, helpOpenId: null, docsOpen: false, detailsOpen: false, historyOpen: false, confetti: false,
       addRider: false, addName: "", addMember: "", addDob: "", addErr: "", addRidden: "",
       avail: {}, availFor: null, busy: false,
-      notesOn: !LIVE, noteVoice: !LIVE, noteText: "", noteFor: "", noteVia: "typed", noteGuide: false, mic: "", micSec: 0, journal: false,
+      notesOn: !LIVE, noteVoice: !LIVE, noteText: "", noteFor: "", noteVia: "typed", noteGuide: false, mic: "", micKb: false, micLang: micLang0(), journal: false,
       notesDue: LIVE ? [] : [{ booking:"b3", rider:"r1", at:new Date(2026,8,4,18,30), level:2 }],
       notes: LIVE ? [] : [
         { id:"n1", rider:"r1", at:new Date(2026,7,28,19,0), level:2, body:"I learned to look where I want to go and the horse follows." },
@@ -2308,62 +2319,56 @@ class Component extends DCLogic {
     return d || null;
   }
 
-  async micStart(booking) {
-    if (!LIVE) return this.flash("The microphone works in the live app.");
-    if (this._rec || this.state.mic) return;
+  // The microphone uses the phone's own speech recognition (Apple or Google).
+  // It is free, and no recording reaches Equicare. Where a phone does not allow
+  // it, the keyboard's own microphone does the same job.
+  micStart(booking) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR || this._rec) return;
+    const had = (this.state.noteFor === booking ? this.state.noteText : "").trim();
+    const rec = new SR();
+    let heard = "", why = "", alive = false;
+    this._rec = rec; rec._keep = true;
+    rec.lang = this.state.micLang === "ar" ? "ar-EG" : "en-US";
+    rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    rec.onstart = () => { this.setState({ mic: "on" }); };
+    rec.onaudiostart = () => { alive = true; };
+    rec.onresult = e => {
+      if (!rec._keep) return;
+      alive = true;
+      // Some Android phones repeat the sentence so far in every result.
+      let all = "";
+      for (let k = 0; k < e.results.length; k++) {
+        const t = String(e.results[k][0].transcript || "").trim();
+        if (t) all = t.indexOf(all) === 0 ? t : all + " " + t;
+      }
+      heard = all;
+      this.setState({ noteFor: booking, noteVia: "voice", noteText: had ? had + " " + heard : heard });
+    };
+    rec.onerror = e => { why = why || String(e.error || "failed"); };
+    const done = () => {
+      if (this._rec !== rec) return;
+      clearTimeout(this._micA); clearTimeout(this._micB);
+      this._rec = null;
+      const kb = !heard && rec._keep && why && !/^(no-speech|aborted|network)$/.test(why);
+      this.setState(kb ? { mic: "", micKb: true } : { mic: "" });
+      if (!rec._keep || heard) return;
+      if (kb) this.flash(why === "not-allowed" ? "The microphone is blocked. Tap the box and use the microphone on your keyboard." : "Tap the box, then the microphone on your keyboard.");
+      else this.flash(why === "network" ? "No connection. Type it, or try again." : "We did not hear you. Tap and try again.");
+    };
+    rec.onend = done;
     this.setState({ mic: "wait" });
-    let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-    catch (e) { this.setState({ mic: "" }); return this.flash("The microphone is blocked. Allow it for this app in the phone settings, or type your note."); }
-    const due = this.noteDue();
-    if (!due || due.booking !== booking) { stream.getTracks().forEach(t => t.stop()); this.setState({ mic: "" }); return; }
-    try {
-      const kind = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg"].find(t => MediaRecorder.isTypeSupported(t));
-      const rec = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 48000 }, kind ? { mimeType: kind } : {})), parts = [];
-      this._rec = rec; rec._keep = true;
-      rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
-      rec.onstop = () => {
-        clearInterval(this._micT);
-        stream.getTracks().forEach(t => t.stop());
-        this._rec = null;
-        if (!rec._keep) return this.setState({ mic: "" });
-        this.micSend(new Blob(parts, { type: rec.mimeType || kind || "audio/webm" }), booking);
-      };
-      rec.start();
-      this.setState({ mic: "on", micSec: 0 });
-      this._micT = setInterval(() => {
-        const n = this.state.micSec + 1;
-        this.setState({ micSec: n });
-        if (n >= 30) this.micStop(true);
-      }, 1000);
-    } catch (e) {
-      this._rec = null; stream.getTracks().forEach(t => t.stop());
-      this.setState({ mic: "" }); this.flash("The microphone does not work on this phone. Type your note.");
-    }
+    try { rec.start(); } catch (e) { why = "failed"; return done(); }
+    // A phone that never answers must not leave the button spinning.
+    this._micA = setTimeout(() => { if (!alive && this.state.mic === "on") { why = "failed"; try { rec.abort(); } catch (e) {} setTimeout(done, 300); } }, 9000);
+    this._micB = setTimeout(() => { this.micStop(true); setTimeout(done, 2500); }, 40000);
   }
-  micStop(keep) { const r = this._rec; if (r && r.state !== "inactive") { r._keep = !!keep; r.stop(); } }
-
-  async micSend(blob, booking) {
-    this.setState({ mic: "busy" });
-    try {
-      if (blob.size < 1200) throw new Error("short");
-      const b64 = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(",")[1] || ""); f.onerror = no; f.readAsDataURL(blob); });
-      const db = await dbReady(), c = await db.load(), g = await c.auth.getSession();
-      const r = await fetch("api/transcribe", { method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + g.data.session.access_token },
-        body: JSON.stringify({ booking, type: blob.type, audio: b64 }) });
-      if (!r.ok) throw new Error("server");
-      const said = String((await r.json()).text || "").trim();
-      if (!said) throw new Error("short");
-      this.setState(s => {
-        if (s.noteFor && s.noteFor !== booking) return { mic: "" };
-        const had = s.noteText.trim();
-        return { mic: "", noteFor: booking, noteVia: "voice", noteText: had ? had + " " + said : said };
-      });
-    } catch (e) {
-      this.setState({ mic: "" });
-      this.flash(e.message === "short" ? "We could not hear you. Try again, closer to the phone." : "Voice is not available right now. Type it, or use the microphone on your keyboard.");
-    }
+  micStop(keep) {
+    const r = this._rec;
+    if (!r) return;
+    r._keep = !!keep;
+    try { if (keep) r.stop(); else r.abort(); } catch (e) {}
+    if (!keep) { clearTimeout(this._micA); clearTimeout(this._micB); this._rec = null; this.setState({ mic: "" }); }
   }
 
   async loadSlots(levels, key) {
@@ -2951,7 +2956,7 @@ class Component extends DCLogic {
         const copied = !!clean && cur.items.some(i => flat(i) === flat(clean));
         const long = clean.length > 400;
         const ready = words >= 3 && clean.length >= 10 && !long && !copied && !st.mic && !st.busy;
-        const canMic = st.noteVoice && (!LIVE || (typeof MediaRecorder !== "undefined" && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)));
+        const canMic = st.noteVoice && !st.micKb && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
         const mine = (st.notes || []).filter(n => n.rider === r.id).sort((a, b) => b.at - a.at);
         const months = [];
         mine.forEach(n => {
@@ -2969,15 +2974,16 @@ class Component extends DCLogic {
           notePlaceholder: "Today I learned… / اتعلمت النهارده…",
           onNoteText: e => { const v = e.target.value; if (due) this.setState({ noteText: v, noteFor: due.booking }); },
           noteBorder: st.mic === "on" ? "#9B3A22" : "rgba(20,55,43,.16)",
-          noteHint: st.mic === "on" ? "Listening… 0:" + String(st.micSec).padStart(2, "0") + ". Tap to finish."
-            : st.mic === "busy" ? "Writing it down…"
+          noteHint: st.mic === "on" ? "Listening… Tap to finish."
             : long ? "Keep it to one or two sentences."
             : copied ? "That is from the list. Say it your own way."
             : clean && !ready && !st.busy ? "A few more words."
             : clean ? "Check it, then save."
-            : canMic ? "One sentence. Type it, or tap and say it." : "One sentence, Arabic or English.",
+            : canMic ? "Type it, or say it." : "One sentence. Type it, or use the microphone on your keyboard.",
           noteHintColor: long || copied || st.mic === "on" ? "#9B3A22" : "#5E6B63",
-          micIdle: canMic && !st.mic, micOn: st.mic === "on", micBusy: st.mic === "busy" || st.mic === "wait",
+          micIdle: canMic && !st.mic, micOn: st.mic === "on", micBusy: st.mic === "wait",
+          micLangs: ["ar", "en"].map(k => ({ t: k === "ar" ? "عربي" : "English", bg: st.micLang === k ? "#14372B" : "transparent", fg: st.micLang === k ? "#FAF7F0" : "#5E6B63",
+            pick: () => { try { window.localStorage.setItem("equicare.micLang", k); } catch (e) {} S({ micLang: k }); } })),
           micStart: () => { if (due) this.micStart(due.booking); }, micStop: () => this.micStop(true),
           noteGuideOpen: st.noteGuide, noteGuide: cur.items,
           noteGuideLabel: st.noteGuide ? "Hide the list" : cur.label,
