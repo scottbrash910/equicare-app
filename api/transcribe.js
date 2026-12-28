@@ -11,7 +11,7 @@ const MAX_B64 = 3000000; // about 2 MB of sound; 40 seconds is far less
 // Keep it short. A longer hint made the service add sentences nobody said.
 const HINT = "النهارده عملت light seat وبعدين rising trot.";
 
-// Self-test: open /api/transcribe?check=1. A computer voice says one mixed sentence; the text must match.
+// Self-test: open /api/transcribe?check=mixed. A computer voice says one sentence in English and one in Arabic; both must come back.
 const CLIPS = require("./_clips.js");
 const checked = {};
 
@@ -25,7 +25,7 @@ async function allowed(token, booking) {
 }
 
 // Whisper can invent a line when nobody speaks. These are its usual ones.
-const INVENTED = /(نانسي\s*قنقر|اشترك\S*\s+(في|بال)\s*القناة|شكرا\S*\s+(على|لل)\s*المشاهدة|لا تنسوا الاشتراك|thanks? (you )?for watching|subscribe to|subtitles by|amara\.org)/i;
+const INVENTED = /(نانسي\s*قنقر|اشترك\S*\s+(في|بال)\s*القناة|شكرا\S*\s+(على|لل)\s*المشاهدة|لا تنسوا الاشتراك|thanks? (you )?for watching|subscribe to|subtitles by|amara\.org|^[\s\[(*♪.]*(موسيقى|موسيقي|تصفيق|ضحك|music|applause|laughter|silence|you)[\s\])*♪.!]*$)/i;
 
 const plain = t => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
@@ -46,8 +46,6 @@ async function ask(sound, type, lang) {
     f.append("prompt", HINT);
     f.append("temperature", "0");
     f.append("response_format", "verbose_json");
-    f.append("timestamp_granularities[]", "segment");
-    f.append("timestamp_granularities[]", "word");
     if (lang) f.append("language", lang);
     f.append("file", new Blob([sound], { type }), "note." + (/mp4|m4a|aac/.test(type) ? "m4a" : /ogg/.test(type) ? "ogg" : /wav/.test(type) ? "wav" : /mpeg/.test(type) ? "mp3" : "webm"));
     r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { Authorization: "Bearer " + process.env.GROQ_API_KEY }, body: f });
@@ -57,7 +55,7 @@ async function ask(sound, type, lang) {
   if (!r.ok) throw new Error("groq " + r.status + " " + t.slice(0, 200));
   const d = JSON.parse(t), seg = d.segments || [];
   return { text: tidy(d), lang: String(d.language || lang || "").toLowerCase().slice(0, 2),
-    sure: seg.length ? seg.reduce((n, x) => n + x.avg_logprob, 0) / seg.length : -9, words: d.words || [] };
+    sure: seg.length ? seg.reduce((n, x) => n + x.avg_logprob, 0) / seg.length : -9 };
 }
 
 // The service hears one language per recording. So: find the pauses, hear each piece on its own, join the text.
@@ -107,7 +105,7 @@ async function transcribe(sound, type, log) {
   if (!pcm) return (await hear(sound, type)).text.slice(0, 1000);
   const got = await Promise.all(pieces(pcm).map(async p => {
     const x = await hear(writeWav(pcm.subarray(p[0], p[1])), "audio/wav");
-    if (log) log.push([+(p[0] / RATE).toFixed(1), +(p[1] / RATE).toFixed(1), x.lang, +x.sure.toFixed(2), x.text, x.words.map(w => w.word + "@" + w.start.toFixed(1) + "-" + w.end.toFixed(1)).join(" ")]);
+    if (log) log.push([+(p[0] / RATE).toFixed(1), +(p[1] / RATE).toFixed(1), x.lang, +x.sure.toFixed(2), x.text]);
     return x.text;
   }));
   return got.filter(Boolean).join(" ").slice(0, 1000);
