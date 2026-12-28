@@ -881,21 +881,32 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
 
           <sc-if value="{{ journalShow }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex;flex-direction:column;gap:10px">
-              <span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5E6B63">Riding journal</span>
-              <sc-if value="{{ journalHas }}" hint-placeholder-val="{{ true }}">
-                <div onClick="{{ openJournal }}" role="button" style="background:#FFFFFF;border:1px solid rgba(20,55,43,.1);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px;cursor:pointer" style-hover="border-color:#C9A24A">
-                  <div style="display:flex;flex-direction:column;gap:6px">
-                    <span dir="auto" style="font-family:Marcellus,Figtree,serif;font-size:18px;line-height:1.45;color:#14372B;overflow-wrap:anywhere">{{ journalLast }}</span>
-                    <span style="font-size:12px;color:#5E6B63">{{ journalLastWhen }}</span>
+              <div class="hit" onClick="{{ toggleJournal }}" role="button" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer">
+                <span style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5E6B63">Riding journal</span>
+                <span style="font-size:12px;color:#8A6A22;font-weight:600">{{ journalToggleLabel }}</span>
+              </div>
+              <sc-if value="{{ journalPeek }}" hint-placeholder-val="{{ false }}">
+              <div style="background:#FFFFFF;border:1px solid rgba(20,55,43,.1);border-radius:20px;padding:6px 18px">
+                <sc-if value="{{ journalHas }}" hint-placeholder-val="{{ true }}">
+                  <div onClick="{{ openJournal }}" role="button" style="cursor:pointer">
+                    <div style="display:flex;flex-direction:column;gap:5px;padding:13px 0;border-bottom:1px solid rgba(20,55,43,.07)">
+                      <span dir="auto" style="font-size:15px;line-height:1.5;color:#14372B;overflow-wrap:anywhere">{{ journalLast }}</span>
+                      <span style="font-size:12px;color:#5E6B63">{{ journalLastWhen }}</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid rgba(20,55,43,.07)">
+                      <span style="font-size:13px;color:#14372B;font-weight:500">{{ journalAll }}</span>
+                      <span style="font-size:14px;color:#5E6B63">›</span>
+                    </div>
                   </div>
-                  <div style="display:flex;justify-content:space-between;align-items:center;padding-top:13px;border-top:1px solid rgba(20,55,43,.07)">
-                    <span style="font-size:13px;color:#14372B;font-weight:500">{{ journalAll }}</span>
-                    <span style="font-size:14px;color:#5E6B63">›</span>
-                  </div>
+                </sc-if>
+                <sc-if value="{{ journalEmpty }}" hint-placeholder-val="{{ false }}">
+                  <div style="padding:13px 0;border-bottom:1px solid rgba(20,55,43,.07);font-size:13px;color:#5E6B63;line-height:1.55">What you learn in each lesson, in your own words, is kept here.</div>
+                </sc-if>
+                <div onClick="{{ openWhy }}" role="button" style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;cursor:pointer">
+                  <span style="font-size:13px;color:#14372B;font-weight:500">Why we write it down</span>
+                  <span style="font-size:12px;color:#5E6B63">1 min video</span>
                 </div>
-              </sc-if>
-              <sc-if value="{{ journalEmpty }}" hint-placeholder-val="{{ false }}">
-                <div style="background:#FFFFFF;border:1px solid rgba(20,55,43,.1);border-radius:20px;padding:18px;font-size:13px;color:#5E6B63;line-height:1.55">What you learn in each lesson, in your own words, is kept here.</div>
+              </div>
               </sc-if>
             </div>
           </sc-if>
@@ -1429,7 +1440,16 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
           </sc-if>
         <span style="font-size:12px;color:#8A6A22;font-weight:600">{{ noteWhen }}</span>
         <span style="font-family:Marcellus,serif;font-size:27px;line-height:1.15;color:#14372B">{{ noteTitle }}</span>
-        <span style="font-size:14px;color:#5E6B63;line-height:1.5">Recalling a lesson in your own words is what makes it stick. It is called active recall.</span>
+        <div onClick="{{ openWhy }}" role="button" aria-label="Watch why we do this, one minute" style="display:flex;align-items:center;gap:14px;cursor:pointer;margin-top:2px">
+          <div style="flex:none;position:relative;width:54px;height:72px;border-radius:13px;overflow:hidden;background:#14372B">
+            <img src="assets/why-journal.jpg" alt="" style="width:100%;height:100%;object-fit:cover;display:block">
+            <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,55,43,.22)"><span style="width:28px;height:28px;border-radius:999px;background:#FAF7F0;display:flex;align-items:center;justify-content:center"><svg width="11" height="12" sc-camel-view-box="0 0 11 12" fill="#14372B"><path d="M1.5 .8v10.4L10.4 6z"/></svg></span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px;min-width:0">
+            <span style="font-size:14px;color:#5E6B63;line-height:1.45">Recalling a lesson in your own words is what makes it stick. It is called active recall.</span>
+            <span style="font-size:13px;color:#8A6A22;font-weight:600">Watch why, 1 min</span>
+          </div>
+        </div>
       </div>
       <div style="background:#FFFFFF;border:1px solid {{ noteBorder }};border-radius:22px;padding:16px 16px 12px;display:flex;flex-direction:column;gap:8px">
         <textarea dir="auto" aria-label="What you learned" value="{{ noteText }}" onChange="{{ onNoteText }}" rows="3" placeholder="{{ notePlaceholder }}" style="border:none;outline:none;resize:none;background:transparent;padding:0;font-size:17px;line-height:1.5;color:#14372B;width:100%"></textarea>
@@ -1620,7 +1640,7 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid 
     </div>
     <div style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 12px calc(16px + env(safe-area-inset-bottom))">
       <sc-if value="{{ walkPlayable }}" hint-placeholder-val="{{ true }}">
-        <video src="assets/walkthrough.mp4" controls="{{ true }}" preload="none" sc-camel-auto-play="{{ true }}" sc-camel-plays-inline="{{ true }}" onError="{{ walkFailed }}" style="max-width:100%;max-height:100%;border-radius:18px;background:#14372B;display:block"></video>
+        <video src="{{ walkSrc }}" controls="{{ true }}" preload="none" sc-camel-auto-play="{{ true }}" sc-camel-plays-inline="{{ true }}" onError="{{ walkFailed }}" style="max-width:100%;max-height:100%;border-radius:18px;background:#14372B;display:block"></video>
       </sc-if>
       <sc-if value="{{ walkError }}" hint-placeholder-val="{{ false }}">
         <div style="display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center;padding:0 30px">
@@ -1738,6 +1758,23 @@ const MON_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","
 // Phones send a sentence again and again while it is being said, each time a
 // little corrected. In Arabic the corrections change earlier words, so the new
 // version replaces the old one unless it is clearly a new part.
+// A recording as plain 16 kHz sound. Null when this phone cannot do it; the original is sent then.
+async function toWav(blob) {
+  try {
+    const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext, raw = await blob.arrayBuffer();
+    const a = await Promise.race([
+      new Promise((ok, no) => { const p = new OC(1, 1, 16000).decodeAudioData(raw, ok, no); if (p && p.catch) p.catch(no); }),
+      new Promise((ok, no) => setTimeout(no, 4000))]);
+    if (!a || a.sampleRate !== 16000 || a.duration > 45) return null;
+    const x = a.getChannelData(0), v = new DataView(new ArrayBuffer(44 + x.length * 2));
+    const put = (at, t) => { for (let k = 0; k < t.length; k++) v.setUint8(at + k, t.charCodeAt(k)); };
+    put(0, "RIFF"); v.setUint32(4, 36 + x.length * 2, true); put(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 16000, true); v.setUint32(28, 32000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); put(36, "data"); v.setUint32(40, x.length * 2, true);
+    for (let k = 0; k < x.length; k++) v.setInt16(44 + k * 2, Math.max(-1, Math.min(1, x[k])) * 32767, true);
+    return new Blob([v.buffer], { type: "audio/wav" });
+  } catch (e) { return null; }
+}
+
 function speechMerge() {
   const norm = t => t.toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[^a-z0-9\u0621-\u064A ]+/g, " ").trim().split(/\s+/).filter(Boolean);
   const near = (a, b) => { if (a === b) return true; const n = Math.min(a.length, b.length); if (n < 3) return false; let k = 0; while (k < n && a[k] === b[k]) k++; return k >= Math.max(2, n - 2); };
@@ -1906,7 +1943,7 @@ const HELP = [
   { q:"How do I sign in?", a:"• Type the rider's name\n• Type the membership number, like 26604/1\n\nSmall spelling differences are fine. If the name still is not recognised, the app asks for the date of birth instead." },
   { q:"I already ride at Equicare. Do I need the free test?", a:"No. When you create your account, pick I already ride at Equicare and choose your level. Equicare links your record and adds the sessions you have left, usually the same day." },
   { q:"How do I book a session?", a:"• Open Book and pick a day\n• Pick a free time\n• Check the details and confirm\n• One session comes off your card\n\nOnly the days your level rides are shown.",  img:"assets/help/book.jpg", ratio:"0.8519", imgH:"100.00%", top:"0.00%", shot:"The Book tab with a time selected" },
-  { q:"Why does the app ask what I learned?", a:"Recalling a lesson in your own words, from memory, helps you keep it. It is called active recall. After each lesson, write one sentence, in Arabic or English.\n\n• Type it, or pick your language, tap the microphone and say it\n• Save it, and the app opens again\n\nAll your notes are in Profile, under Riding journal." },
+  { q:"Why does the app ask what I learned?", a:"Recalling a lesson in your own words, from memory, helps you keep it. It is called active recall. After each lesson, write one sentence, in Arabic or English.\n\n• Type it, or tap the microphone and say it\n• Save it, and the app opens again\n\nAll your notes are in Profile, under Riding journal." },
   { q:"How do I cancel and get my session back?", a:"• Open Sessions and find the booking\n• Slide the “Slide to cancel” bar all the way to the right\n\nMore than 24 hours ahead: the session goes straight back on your card.\n\nInside 24 hours: the button is gone and the session is counted — the horses are already assigned.",  img:"assets/help/sessions.jpg", ratio:"2.1395", imgH:"490.91%", top:"-51.16%", shot:"A session card with the slide-to-cancel bar" },
   { q:"How do I renew my card?", a:"• Tap Renew on your card\n• Copy the account number and pay on InstaPay (Send money → Bank account → Crédit Agricole) or from your bank app\n• Send the receipt on WhatsApp\n\nSessions appear once Equicare confirms it. Paying cash at the desk is at the bottom of the same screen.",  img:"assets/help/renew.jpg", ratio:"0.9829", imgH:"115.38%", top:"-15.38%", shot:"The renew screen with the IBAN" },
   { q:"How does the card expiry work?", a:"• A card runs 30 days from its first session\n• The home screen counts the days left\n• Unused sessions stop at the end\n\nTravelling or unwell? Tell Equicare — they can add days to your card.",  img:"assets/help/card.jpg", ratio:"2.5556", imgH:"300.00%", top:"-113.89%", shot:"" },
@@ -2491,6 +2528,8 @@ class Component extends DCLogic {
     const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const late = setTimeout(() => ctl && ctl.abort(), 20000);
     try {
+      const wav = await toWav(blob);              // the service needs plain sound to find the pauses
+      if (wav) blob = wav;
       const b64 = await new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(",")[1] || ""); f.onerror = no; f.readAsDataURL(blob); });
       const db = await dbReady(), c = await db.load(), g = await c.auth.getSession();
       const r = await fetch("api/transcribe", { method: "POST", signal: ctl ? ctl.signal : undefined,
@@ -3205,6 +3244,7 @@ class Component extends DCLogic {
           journalShow: st.notesOn && !needsTest && r.id !== "none", journalHas: mine.length > 0, journalEmpty: !mine.length,
           journalLast: mine.length ? mine[0].body : "", journalLastWhen: mine.length ? whenLabel(mine[0].at) : "",
           journalAll: mine.length === 1 ? "See your note" : "See all " + mine.length + " notes",
+          journalPeek: !!st.journalPeek, journalToggleLabel: st.journalPeek ? "Hide" : "Show", toggleJournal: () => S({ journalPeek: !st.journalPeek }),
           journalSub: mine.length + (mine.length === 1 ? " lesson" : " lessons") + ", in your own words",
           journalOpen: st.journal && mine.length > 0, journalMonths: months,
           openJournal: () => S({ journal:true }), closeJournal: () => S({ journal:false })
@@ -3827,7 +3867,8 @@ class Component extends DCLogic {
       // The video streams only when this opens; nothing is downloaded or
       // cached until someone presses it, so start-up stays as fast as before.
       walkOpen: !!st.walk, walkPlayable: !!st.walk && !st.walkErr, walkError: !!st.walk && !!st.walkErr,
-      openWalk: () => S({ walk:true, walkErr:false }),
+      openWalk: () => S({ walk:"walkthrough", walkErr:false }), walkSrc: "assets/" + (st.walk || "walkthrough") + ".mp4",
+      openWhy: () => { this.micStop(false); S({ walk:"why-journal", walkErr:false }); },
       closeWalk: () => S({ walk:false, walkErr:false }),
       walkFailed: () => S({ walkErr:true }),
       helpOpen: st.help,
